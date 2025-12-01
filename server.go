@@ -6,7 +6,7 @@ import (
 )
 
 func Home(w http.ResponseWriter, r *http.Request) {
-	tmpl, err := template.ParseFiles("home.html")
+	tmpl, err := template.ParseFiles("index.html")
 	if err != nil {
 		return
 	}
