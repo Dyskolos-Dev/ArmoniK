@@ -4,8 +4,76 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>ArmoniK</title>
+    <link rel="icon" type="image/x-icon" href="/static/favicon.ico">
+    <link rel="stylesheet" href="/static/style.css">
 </head>
 <body>
-    Salut bienvenue sur ArmoniK
+    <header>
+        <div class="image"> <img src="static/image.png"></div>
+        <div class="bouttonsheader">
+            <ul class="nav-links">
+                <li><a href="#jeu1">Blind Test</a></li>
+                <li><a href="#jeu2">Petit Bac</a></li>
+            </ul>
+        </div>
+    </header>
+    
+    <section id="jeu1" class="jeu1">
+        <div class="titrejeu1"><h1>🎧 BLIND TEST</h1></div>
+        <h2>Règles du jeu</h2>
+        <p>
+            Écoutez attentivement l'extrait musical et devinez le titre de la chanson le plus rapidement possible ! 
+            Plus vous répondez vite, plus vous gagnez de points. Affrontez vos amis en temps réel et prouvez 
+            que vous êtes le plus grand mélomane !
+        </p>
+        <ul>
+            <li>🎵 Écoutez un extrait de 30 secondes</li>
+            <li>⚡ Répondez le plus vite possible</li>
+            <li>🏆 Points bonus pour la rapidité</li>
+        </ul>
+
+        <div class="bouttoncreate1">
+            <form action="/createsalle1" method="post">
+                <button type="submit">Créer une salle de jeu</button>
+            </form>
+        </div>
+
+        <div class="bouttonjoin1">
+            <form action="/joinsalle1" method="post">
+                <button type="submit">Rejoindre une salle de jeu</button>
+            </form>
+        </div>
+
+    </section>
+    
+    <section id="jeu2" class="jeu2">
+        <div class="titrejeu2"><h1>📝 PETIT BAC MUSICAL</h1></div>
+        <h2>Règles du jeu</h2>
+        <p>
+            Testez votre culture musicale avec le Petit Bac Musical ! Pour chaque catégorie proposée 
+            (artiste, album, chanson, genre...), trouvez un mot commençant par la lettre imposée. 
+            Soyez créatif et original pour marquer plus de points !
+        </p>
+        <ul>
+            <li>🎲 Lettre aléatoire à chaque manche</li>
+            <li>🎭 Catégories variées (Artiste, Album, Genre, Instrument...)</li>
+            <li>✅ Validation collective des réponses</li>
+        </ul>
+
+        
+        <div class="bouttoncreate2">
+            <form action="/createsalle2" method="post">
+                <button type="submit">Créer une salle de jeu</button>
+            </form>
+        </div>
+
+        <div class="bouttonjoin2">
+            <form action="/joinsalle2" method="post">
+                <button type="submit">Rejoindre une salle de jeu</button>
+            </form>
+        </div>
+
+    </section>
+
 </body>
 </html>
