@@ -104,10 +104,9 @@ go run cmd/server/main.go
 
 | Pseudo GitHub | Rôle |
 |---------------|------|
-| @armonik      | Développeur Backend |
-| @autre-membre | Développeur Frontend |
-| @membre3      | Designer UI/UX |
-| @membre4      | Testeur QA |
+| @guiarthur7   | Développeur  |
+| @dyskolos_    | Développeur  |
+| @TatouneYnov  | Développeur  |
 
 ## 📝 Notes
 
