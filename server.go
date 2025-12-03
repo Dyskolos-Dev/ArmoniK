@@ -71,6 +71,14 @@ func RegisterHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	var existingEmail string
+	err = DB.QueryRow("SELECT email FROM users WHERE email = ?", user.Email).Scan(&existingEmail)
+
+	if err == nil {
+		http.Error(w, "❌ Cet email est déjà utilisé", http.StatusBadRequest)
+		return
+	}
+
 	_, err = DB.Exec(`INSERT INTO users(email, username, password) VALUES (?, ?, ?)`,
 		user.Email, user.Username, user.Password)
 
