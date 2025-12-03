@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Inscription - ArmoniK</title>
+    <link rel="stylesheet" href="/static/styleregister.css">
+</head>
+<body>
+    <div class="auth-container">
+        <h1>Créer un compte</h1>
+        <p style="text-align: center; color: #888; margin-bottom: 24px;">Rejoignez ArmoniK et participez à des blind tests musicaux !</p>
+        
+        <form action="/register-submit" method="POST">
+            <div class="form-group">
+                <label for="username">Pseudo</label>
+                <input type="text" name="username" placeholder="Entrez votre pseudo" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="email">Email</label>
+                <input type="email" name="email" placeholder="Entrez votre email" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="password">Mot de passe</label>
+                <input type="password" name="password" placeholder="Entrez votre mot de passe" required>
+            </div>
+            
+            <button type="submit">Créer mon compte</button>
+        </form>
+        
+        <p class="auth-link">Déjà un compte ? <a href="/login" style="color: #1DB954; font-weight: 600;">Se connecter →</a></p>
+        <p class="auth-link"><a href="/" style="color: #888;">← Retour à l'accueil</a></p>
+    </div>
+</body>
+</html>

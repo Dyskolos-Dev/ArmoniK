@@ -175,11 +175,34 @@
             width: 100%;
             height: 100%;
             object-fit: cover;
-            transition: transform 0.3s ease;
+            transition: transform 0.3s ease, filter 0.3s ease;
         }
 
         .album-cover:hover {
             transform: scale(1.05);
+        }
+
+        /* Masquer la pochette tant qu'on n'a pas trouvé */
+        .album-cover.hidden-cover {
+            filter: blur(40px) brightness(0.3);
+            transform: scale(1.1);
+        }
+
+        .album-cover.revealed {
+            filter: none;
+            transform: scale(1);
+            animation: revealCover 0.5s ease;
+        }
+
+        @keyframes revealCover {
+            from {
+                filter: blur(40px) brightness(0.3);
+                transform: scale(1.1);
+            }
+            to {
+                filter: none;
+                transform: scale(1);
+            }
         }
 
         .audio-player {
@@ -350,13 +373,7 @@
                 <span style="font-size: 32px; font-weight: 900; background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;">ArmoniK</span>
             </a>
             <div style="display: flex; gap: 12px; align-items: center;">
-                <button onclick="showComingSoon('Room')" class="btn btn-secondary" style="padding: 10px 20px; font-size: 14px;">
-                    👥 Créer une room
-                </button>
-                <button onclick="showComingSoon('Connexion')" class="btn btn-primary" style="padding: 10px 24px; font-size: 14px;">
-                    🔐 Se connecter
-                </button>
-                <a href="/" class="btn btn-secondary" style="display: inline-flex; padding: 10px 20px; font-size: 14px;">
+                <a href="/" class="btn btn-secondary" style="display: inline-flex; padding: 10px 20px; font-size: 14px; text-decoration: none;">
                     ← Accueil
                 </a>
             </div>
@@ -521,7 +538,7 @@
         // Start game with selected category
         function startGameWithCategory() {
             if (!selectedCategory) {
-                alert('Veuillez sélectionner une catégorie');
+                showMessage('Veuillez sélectionner une catégorie', 'error');
                 return;
             }
             
@@ -559,7 +576,13 @@
             }
 
             const track = tracks[currentTrackIndex];
-            document.getElementById('albumCover').src = track.album_cover || '/static/image.png';
+            const albumCover = document.getElementById('albumCover');
+            
+            albumCover.src = track.album_cover || '/static/image.png';
+            // Masquer la pochette au début
+            albumCover.classList.remove('revealed');
+            albumCover.classList.add('hidden-cover');
+            
             document.getElementById('audioSource').src = track.preview_url;
             document.getElementById('audioPlayer').load();
             document.getElementById('audioPlayer').play();
@@ -619,6 +642,11 @@
         function showAnswer(isCorrect) {
             const track = tracks[currentTrackIndex];
             const messageEl = document.getElementById('message');
+            const albumCover = document.getElementById('albumCover');
+            
+            // Révéler la pochette dans tous les cas (bonne ou mauvaise réponse)
+            albumCover.classList.remove('hidden-cover');
+            albumCover.classList.add('revealed');
             
             if (isCorrect) {
                 const points = Math.max(10, Math.floor((timeLeft / 30) * 100));
@@ -679,89 +707,16 @@
             }, 3000);
         }
 
-        // Handle Enter key
+        // Initialize game on page load
         document.addEventListener('DOMContentLoaded', () => {
-            document.getElementById('answerInput').addEventListener('keypress', (e) => {
-                if (e.key === 'Enter') checkAnswer();
-            });
+            const answerInput = document.getElementById('answerInput');
+            if (answerInput) {
+                answerInput.addEventListener('keypress', (e) => {
+                    if (e.key === 'Enter') checkAnswer();
+                });
+            }
             loadCategories();
         });
-
-        // Show coming soon message
-        function showComingSoon(feature) {
-            const overlay = document.createElement('div');
-            overlay.style.cssText = `
-                position: fixed;
-                top: 0;
-                left: 0;
-                width: 100%;
-                height: 100%;
-                background: rgba(0, 0, 0, 0.8);
-                backdrop-filter: blur(8px);
-                display: flex;
-                justify-content: center;
-                align-items: center;
-                z-index: 1000;
-                animation: fadeIn 0.3s ease;
-            `;
-
-            const modal = document.createElement('div');
-            modal.style.cssText = `
-                background: var(--bg-card);
-                backdrop-filter: blur(20px);
-                border: 1px solid rgba(255, 255, 255, 0.1);
-                border-radius: var(--radius-xl);
-                padding: 48px;
-                max-width: 500px;
-                text-align: center;
-                box-shadow: var(--shadow-xl);
-                animation: slideUp 0.3s ease;
-            `;
-
-            modal.innerHTML = `
-                <div style="font-size: 64px; margin-bottom: 24px;">🚀</div>
-                <h3 style="font-size: 32px; font-weight: 800; margin-bottom: 16px; color: var(--text-primary);">
-                    ${feature} - Bientôt disponible
-                </h3>
-                <p style="font-size: 18px; color: var(--text-secondary); margin-bottom: 32px; line-height: 1.8;">
-                    ${feature === 'Room' ? 
-                        'Créez des salles privées pour jouer avec vos amis ! Cette fonctionnalité arrive très prochainement.' :
-                        'Créez un compte pour sauvegarder vos scores et défier vos amis ! Bientôt disponible.'
-                    }
-                </p>
-                <button onclick="this.closest('.overlay-modal').remove()" class="btn btn-primary" style="width: 100%;">
-                    Compris ! 👍
-                </button>
-            `;
-
-            overlay.className = 'overlay-modal';
-            overlay.appendChild(modal);
-            document.body.appendChild(overlay);
-
-            overlay.addEventListener('click', (e) => {
-                if (e.target === overlay) overlay.remove();
-            });
-
-            document.addEventListener('keydown', function escapeHandler(e) {
-                if (e.key === 'Escape') {
-                    overlay.remove();
-                    document.removeEventListener('keydown', escapeHandler);
-                }
-            });
-        }
-
-        const style = document.createElement('style');
-        style.textContent = `
-            @keyframes fadeIn {
-                from { opacity: 0; }
-                to { opacity: 1; }
-            }
-            @keyframes slideUp {
-                from { opacity: 0; transform: translateY(30px); }
-                to { opacity: 1; transform: translateY(0); }
-            }
-        `;
-        document.head.appendChild(style);
     </script>
 
     <!-- Footer -->

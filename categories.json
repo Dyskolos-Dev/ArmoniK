@@ -148,6 +148,48 @@
         "Naza"
       ],
       "special_tracks": {}
+    },
+    {
+      "id": "underground",
+      "name": "Rap Fr Underground",
+      "description": "Le Rap Français mais pas CStar",
+      "artists": [
+        "FEMTOGO",
+        "Hugo TSR",
+        "Davodka",
+        "Deadi",
+        "baby hayabusa",
+        "404Billy",
+        "Yvnnis",
+        "TLR",
+        "Youv Dee",
+        "Dooz Kawa",
+        "55ASKY",
+        "Luther",
+        "TKKF",
+        "Selug",
+        "GU1T4R",
+        "SubSeb",
+        "J9ueve",
+        "H JeuneCrack",
+        "Realo",
+        "Khali",
+        "La Fève",
+        "winnterzuko",
+        "NeS",
+        "Freeze Cornichon",
+        "Udeyfa",
+        "Kekra",
+        "Serane",
+        "Hippocampe Fou",
+        "8ruki",
+        "morphée.",
+        "Ptite Soeur",
+        "Gemroz",
+        "Jungle Jack",
+        "Wallace Cleaver"
+      ],
+      "special_tracks": {}
     }
   ]
 }

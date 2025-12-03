@@ -1,16 +1,217 @@
 package main
 
 import (
+	"database/sql"
 	"html/template"
 	"log"
 	"math/rand"
 	"net/http"
 	"time"
+
+	_ "github.com/mattn/go-sqlite3"
 )
 
+var DB *sql.DB
+
+// Sessions simples en mémoire (username -> sessionID)
+var sessions = make(map[string]string)
+var sessionUsers = make(map[string]string) // sessionID -> username
+
+type User struct {
+	Email    string
+	Username string
+	Password string
+}
+
+type PageData struct {
+	Username   string
+	IsLoggedIn bool
+}
+
+func InitDB() {
+	var err error
+	dbstring := "./database.db"
+
+	DB, err = sql.Open("sqlite3", dbstring)
+	if err != nil {
+		log.Fatal(err)
+	}
+
+	createUserTable := `
+	CREATE TABLE IF NOT EXISTS users (
+		id INTEGER PRIMARY KEY AUTOINCREMENT,
+		email TEXT NOT NULL,
+		username TEXT NOT NULL, 
+		password TEXT NOT NULL
+	);`
+
+	_, err = DB.Exec(createUserTable)
+	if err != nil {
+		log.Fatal(err)
+	}
+
+	log.Println("✅ Base de données initialisée")
+}
+
+func RegisterPage(w http.ResponseWriter, r *http.Request) {
+	tmpl, err := template.ParseFiles("register.html")
+	if err != nil {
+		http.Error(w, "Erreur template", http.StatusInternalServerError)
+		return
+	}
+	tmpl.Execute(w, nil)
+}
+
+func RegisterHandler(w http.ResponseWriter, r *http.Request) {
+	if r.Method != "POST" {
+		http.Redirect(w, r, "/register", http.StatusSeeOther)
+		return
+	}
+
+	user := User{
+		Email:    r.FormValue("email"),
+		Username: r.FormValue("username"),
+		Password: r.FormValue("password"),
+	}
+
+	var existingUsername string
+	err := DB.QueryRow("SELECT username FROM users WHERE username = ?", user.Username).Scan(&existingUsername)
+
+	if err == nil {
+		http.Error(w, "❌ Ce nom d'utilisateur est déjà pris", http.StatusBadRequest)
+		return
+	}
+
+	var existingEmail string
+	err = DB.QueryRow("SELECT email FROM users WHERE email = ?", user.Email).Scan(&existingEmail)
+
+	if err == nil {
+		http.Error(w, "❌ Cet email est déjà utilisé", http.StatusBadRequest)
+		return
+	}
+
+	_, err = DB.Exec(`INSERT INTO users(email, username, password) VALUES (?, ?, ?)`,
+		user.Email, user.Username, user.Password)
+
+	if err != nil {
+		http.Error(w, "❌ Erreur lors de l'inscription", http.StatusInternalServerError)
+		return
+	}
+
+	// Créer une session automatiquement après l'inscription
+	sessionID := generateSessionID()
+	sessions[user.Username] = sessionID
+	sessionUsers[sessionID] = user.Username
+
+	http.SetCookie(w, &http.Cookie{
+		Name:     "session_id",
+		Value:    sessionID,
+		Path:     "/",
+		MaxAge:   3600 * 24,
+		HttpOnly: true,
+	})
+
+	http.Redirect(w, r, "/", http.StatusSeeOther)
+}
+
+func LoginPage(w http.ResponseWriter, r *http.Request) {
+	tmpl, err := template.ParseFiles("login.html")
+	if err != nil {
+		log.Fatal(err)
+	}
+	tmpl.Execute(w, r)
+}
+
+func LoginHandler(w http.ResponseWriter, r *http.Request) {
+	if r.Method != "POST" {
+		http.Redirect(w, r, "/login", http.StatusSeeOther)
+		return
+	}
+
+	username := r.FormValue("username")
+	password := r.FormValue("password")
+
+	var dbPassword string
+	err := DB.QueryRow(`SELECT password FROM users WHERE username = ?`, username).Scan(&dbPassword)
+
+	if err != nil || dbPassword != password {
+		http.Error(w, "❌ Identifiants incorrects", http.StatusUnauthorized)
+		return
+	}
+
+	// Créer une session
+	sessionID := generateSessionID()
+	sessions[username] = sessionID
+	sessionUsers[sessionID] = username
+
+	// Créer le cookie
+	http.SetCookie(w, &http.Cookie{
+		Name:     "session_id",
+		Value:    sessionID,
+		Path:     "/",
+		MaxAge:   3600 * 24, // 24 heures
+		HttpOnly: true,
+	})
+
+	http.Redirect(w, r, "/", http.StatusSeeOther)
+}
+
+func generateSessionID() string {
+	const chars = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"
+	result := make([]byte, 32)
+	for i := range result {
+		result[i] = chars[rand.Intn(len(chars))]
+	}
+	return string(result)
+}
+
 func Home(w http.ResponseWriter, r *http.Request) {
+	// Récupérer la session
+	data := PageData{
+		IsLoggedIn: false,
+	}
+
+	cookie, err := r.Cookie("session_id")
+	if err == nil {
+		if username, exists := sessionUsers[cookie.Value]; exists {
+			data.IsLoggedIn = true
+			data.Username = username
+		}
+	}
+
 	tmpl, err := template.ParseFiles("index.html")
 	if err != nil {
+		http.Error(w, "Erreur template", http.StatusInternalServerError)
+		return
+	}
+	tmpl.Execute(w, data)
+}
+
+func Logout(w http.ResponseWriter, r *http.Request) {
+	cookie, err := r.Cookie("session_id")
+	if err == nil {
+		// Supprimer la session
+		if username, exists := sessionUsers[cookie.Value]; exists {
+			delete(sessions, username)
+			delete(sessionUsers, cookie.Value)
+		}
+	}
+
+	// Supprimer le cookie
+	http.SetCookie(w, &http.Cookie{
+		Name:   "session_id",
+		Value:  "",
+		Path:   "/",
+		MaxAge: -1,
+	})
+
+	http.Redirect(w, r, "/", http.StatusSeeOther)
+}
+
+func Multiplayer(w http.ResponseWriter, r *http.Request) {
+	tmpl, err := template.ParseFiles("multiplayer.html")
+	if err != nil {
+		http.Error(w, "Erreur template", http.StatusInternalServerError)
 		return
 	}
 	tmpl.Execute(w, r)
@@ -19,6 +220,7 @@ func Home(w http.ResponseWriter, r *http.Request) {
 func CreateSalle(w http.ResponseWriter, r *http.Request) {
 	tmpl, err := template.ParseFiles("createsalle.html")
 	if err != nil {
+		http.Error(w, "Erreur template", http.StatusInternalServerError)
 		return
 	}
 	tmpl.Execute(w, r)
@@ -27,6 +229,7 @@ func CreateSalle(w http.ResponseWriter, r *http.Request) {
 func JoinSalle(w http.ResponseWriter, r *http.Request) {
 	tmpl, err := template.ParseFiles("joinsalle.html")
 	if err != nil {
+		http.Error(w, "Erreur template", http.StatusInternalServerError)
 		return
 	}
 	tmpl.Execute(w, r)
@@ -43,11 +246,20 @@ func BlindTest(w http.ResponseWriter, r *http.Request) {
 
 func main() {
 	rand.Seed(time.Now().UnixNano())
+	InitDB()
+	defer DB.Close()
 
 	fs := http.FileServer(http.Dir("./static"))
 	http.Handle("/static/", http.StripPrefix("/static/", fs))
 
 	http.HandleFunc("/", Home)
+	http.HandleFunc("/register", RegisterPage)
+	http.HandleFunc("/register-submit", RegisterHandler)
+	http.HandleFunc("/login", LoginPage)
+	http.HandleFunc("/login-submit", LoginHandler)
+	http.HandleFunc("/logout", Logout)
+	http.HandleFunc("/home", Home)
+	http.HandleFunc("/multiplayer", Multiplayer)
 	http.HandleFunc("/createsalle", CreateSalle)
 	http.HandleFunc("/joinsalle", JoinSalle)
 	http.HandleFunc("/blindtest", BlindTest)

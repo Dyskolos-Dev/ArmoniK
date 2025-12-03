@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Parties Multijoueur - ArmoniK</title>
+    <link rel="icon" type="image/x-icon" href="/static/favicon.ico">
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="container">
+            <nav class="nav">
+                <a href="/" class="logo" style="display: flex; align-items: center; gap: 16px;">
+                    <img src="/static/image.png" alt="ArmoniK" style="height: 60px; width: auto;">
+                    <span style="background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; font-size: 32px;">ArmoniK</span>
+                </a>
+                <div style="display: flex; align-items: center; gap: 12px;">
+                    <a href="/" class="btn btn-secondary" style="padding: 10px 20px; font-size: 14px; text-decoration: none;">
+                        ← Retour
+                    </a>
+                </div>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <section class="hero" style="min-height: 80vh; display: flex; align-items: center;">
+        <div class="container">
+            <h1 style="text-align: center; margin-bottom: 24px;">
+                Parties <span class="gradient-text">Multijoueur</span>
+            </h1>
+            <p style="text-align: center; font-size: 18px; color: var(--text-secondary); margin-bottom: 60px; max-width: 600px; margin-left: auto; margin-right: auto;">
+                Créez une nouvelle partie ou rejoignez une partie existante pour défier vos amis !
+            </p>
+
+            <div class="cards-grid" style="max-width: 900px; margin: 0 auto;">
+                <!-- Créer une partie -->
+                <div class="card" style="padding: 48px; text-align: center;">
+                    <div class="card-icon" style="width: 80px; height: 80px; font-size: 40px; margin: 0 auto 32px; background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);">
+                        ➕
+                    </div>
+                    <h3 style="font-size: 32px; margin-bottom: 20px;">Créer une partie</h3>
+                    <p style="font-size: 16px; margin-bottom: 32px; line-height: 1.8; color: var(--text-secondary);">
+                        Créez une nouvelle salle de jeu et invitez vos amis à vous rejoindre. Vous serez l'hôte de la partie.
+                    </p>
+                    <a href="/createsalle" class="btn btn-primary" style="width: 100%; display: inline-block; text-decoration: none; padding: 16px;">
+                        🎮 Créer une salle
+                    </a>
+                </div>
+
+                <!-- Rejoindre une partie -->
+                <div class="card" style="padding: 48px; text-align: center;">
+                    <div class="card-icon" style="width: 80px; height: 80px; font-size: 40px; margin: 0 auto 32px; background: linear-gradient(135deg, var(--secondary) 0%, var(--primary-dark) 100%);">
+                        🔗
+                    </div>
+                    <h3 style="font-size: 32px; margin-bottom: 20px;">Rejoindre une partie</h3>
+                    <p style="font-size: 16px; margin-bottom: 32px; line-height: 1.8; color: var(--text-secondary);">
+                        Entrez le code d'une partie existante pour rejoindre vos amis et jouer ensemble.
+                    </p>
+                    <a href="/joinsalle" class="btn btn-primary" style="width: 100%; display: inline-block; text-decoration: none; padding: 16px;">
+                        👥 Rejoindre une salle
+                    </a>
+                </div>
+            </div>
+
+            <!-- Info supplémentaire -->
+            <div style="text-align: center; margin-top: 60px; padding: 32px; background: rgba(255, 255, 255, 0.02); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: var(--radius-lg); max-width: 700px; margin-left: auto; margin-right: auto;">
+                <p style="font-size: 18px; color: var(--primary); font-weight: 600; margin-bottom: 12px;">
+                    🚧 Fonctionnalité en développement
+                </p>
+                <p style="font-size: 16px; color: var(--text-secondary); line-height: 1.8;">
+                    Le mode multijoueur arrive très prochainement ! En attendant, profitez du mode solo avec le 
+                    <a href="/blindtest" style="color: var(--primary); text-decoration: none; font-weight: 600;">Blind Test</a>.
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <p>© 2025 ArmoniK - Projet réalisé avec ❤️ par <a href="https://dyskolos.fr" target="_blank" style="color: var(--primary); text-decoration: none;">Dyskolos</a>, Malsa, Xeax & Tatoune</p>
+        </div>
+    </footer>
+</body>
+</html>
