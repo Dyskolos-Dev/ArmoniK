@@ -1,15 +1,70 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="fr">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Rejoindre une salle</title>
+    <title>Rejoindre une salle - ArmoniK</title>
+    <link rel="icon" type="image/x-icon" href="/static/favicon.ico">
+    <link rel="stylesheet" href="/static/style.css">
 </head>
 <body>
-    <h1>Entrez le code de la salle :</h1>
-    <form>
-        <input type="text" name="codejoin">
-        <button type="submit">Rejoindre la partie</button>
-    </form>
+    <div class="container" style="padding-top: 40px; display: flex; justify-content: space-between; align-items: center;">
+        <a href="/" style="display: flex; align-items: center; gap: 16px; text-decoration: none;">
+            <img src="/static/image.png" alt="ArmoniK" style="height: 60px; width: auto;">
+            <span style="font-size: 32px; font-weight: 900; background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;">ArmoniK</span>
+        </a>
+        <a href="/" class="btn btn-secondary">← Retour à l'accueil</a>
+    </div>
+
+    <div class="form-container">
+        <h2>🌐 Rejoindre une salle</h2>
+        <p>Entrez le code de la salle pour rejoindre la partie</p>
+
+        <div class="alert alert-info">
+            <span>ℹ️</span>
+            <span>Le mode multijoueur sera bientôt disponible !</span>
+        </div>
+
+        <form>
+            <div class="input-group">
+                <label class="input-label">Code de la salle</label>
+                <input 
+                    type="text" 
+                    class="input" 
+                    placeholder="Entrez le code à 6 chiffres" 
+                    maxlength="6"
+                    style="text-align: center; font-size: 24px; letter-spacing: 8px; font-weight: 700;"
+                    disabled
+                >
+                <p style="font-size: 12px; color: var(--text-muted); margin-top: 8px;">
+                    Le code vous a été communiqué par l'hôte de la partie
+                </p>
+            </div>
+
+            <div class="input-group">
+                <label class="input-label">Votre pseudo</label>
+                <input type="text" class="input" placeholder="ChoisissezUnPseudo" disabled>
+            </div>
+
+            <button type="button" class="btn btn-primary" style="width: 100%;" disabled>
+                🎮 Rejoindre la partie
+            </button>
+        </form>
+
+        <div class="text-center mt-3">
+            <p style="color: var(--text-secondary); font-size: 14px;">
+                En attendant, profitez du mode solo !
+            </p>
+            <a href="/blindtest" class="btn btn-outline" style="margin-top: 16px;">
+                Jouer en solo →
+            </a>
+        </div>
+    </div>
+
+    <footer class="footer">
+        <div class="container">
+            <p>© 2025 ArmoniK - Projet réalisé avec ❤️ par <a href="https://dyskolos.fr" target="_blank" style="color: var(--primary); text-decoration: none;">Dyskolos</a>, Malsa, Xeax & Tatoune</p>
+        </div>
+    </footer>
 </body>
 </html>

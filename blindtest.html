@@ -4,48 +4,110 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Blind Test - ArmoniK</title>
+    <link rel="icon" type="image/x-icon" href="/static/favicon.ico">
     <link rel="stylesheet" href="/static/style.css">
     <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-
-        body {
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
-            background: linear-gradient(180deg, #121212 0%, #1a1a1a 100%);
+        /* Additional styles specific to blind test page */
+        .blindtest-wrapper {
             min-height: 100vh;
-            color: #ffffff;
-            overflow-x: hidden;
-        }
-
-        .blindtest-container {
-            max-width: 1200px;
-            margin: 0 auto;
             padding: 24px;
-            min-height: 100vh;
         }
 
-        .game-header {
-            text-align: center;
-            padding: 40px 0 30px;
+        .game-container {
+            max-width: 900px;
+            margin: 0 auto;
         }
 
-        .game-header h1 {
+        /* Category Selection */
+        .category-selection {
+            padding: 40px 0;
+        }
+
+        .category-selection h2 {
             font-size: 48px;
             font-weight: 900;
-            letter-spacing: -1px;
+            text-align: center;
+            margin-bottom: 16px;
+        }
+
+        .category-selection p {
+            text-align: center;
+            color: var(--text-secondary);
+            font-size: 18px;
+            margin-bottom: 48px;
+        }
+
+        .categories-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 24px;
+            margin-bottom: 48px;
+        }
+
+        .category-card {
+            background: var(--bg-card);
+            backdrop-filter: blur(20px);
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            border-radius: var(--radius-lg);
+            padding: 32px 24px;
+            cursor: pointer;
+            transition: var(--transition);
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .category-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, var(--primary) 0%, var(--secondary) 100%);
+            transform: scaleX(0);
+            transition: var(--transition);
+        }
+
+        .category-card:hover {
+            transform: translateY(-4px);
+            border-color: var(--primary);
+            box-shadow: var(--shadow-glow);
+        }
+
+        .category-card:hover::before {
+            transform: scaleX(1);
+        }
+
+        .category-card.selected {
+            border-color: var(--primary);
+            background: linear-gradient(135deg, rgba(29, 185, 84, 0.2) 0%, rgba(29, 185, 84, 0.05) 100%);
+            box-shadow: var(--shadow-glow);
+        }
+
+        .category-card.selected::before {
+            transform: scaleX(1);
+        }
+
+        .category-emoji {
+            font-size: 56px;
+            margin-bottom: 16px;
+            display: block;
+        }
+
+        .category-card h3 {
+            font-size: 20px;
+            font-weight: 700;
             margin-bottom: 8px;
-            color: #1db954;
         }
 
-        .game-header p {
-            font-size: 16px;
-            color: #b3b3b3;
-            font-weight: 400;
+        .category-card p {
+            font-size: 14px;
+            color: var(--text-secondary);
+            margin: 0;
         }
 
+        /* Score Board */
         .score-board {
             display: grid;
             grid-template-columns: repeat(3, 1fr);
@@ -54,232 +116,206 @@
         }
 
         .score-item {
-            background: #282828;
-            border-radius: 8px;
+            background: var(--bg-card);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: var(--radius-md);
             padding: 24px;
             text-align: center;
-            transition: background 0.2s ease;
         }
 
-        .score-item:hover {
-            background: #333333;
+        .score-value {
+            font-size: 48px;
+            font-weight: 900;
+            color: var(--primary);
+            display: block;
+            margin-bottom: 8px;
         }
 
-        .score-item h3 {
-            font-size: 40px;
-            font-weight: 700;
-            color: #ffffff;
-            margin-bottom: 4px;
-        }
-
-        .score-item p {
+        .score-label {
             font-size: 12px;
-            font-weight: 700;
+            font-weight: 600;
+            color: var(--text-secondary);
             text-transform: uppercase;
             letter-spacing: 1px;
-            color: #b3b3b3;
         }
 
-        .main-content {
-            background: #181818;
-            border-radius: 12px;
-            padding: 40px;
-            max-width: 800px;
-            margin: 0 auto;
+        .timer-warning {
+            color: var(--accent-error) !important;
+            animation: pulse 1s ease-in-out infinite;
         }
 
-        .album-cover-container {
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        /* Game Content */
+        .game-content {
+            background: var(--bg-card);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: var(--radius-xl);
+            padding: 48px;
+            box-shadow: var(--shadow-xl);
+        }
+
+        .album-cover-wrapper {
+            width: 100%;
+            max-width: 400px;
+            aspect-ratio: 1;
             margin: 0 auto 32px;
-            width: 400px;
-            height: 400px;
-            background: #282828;
-            border-radius: 8px;
+            border-radius: var(--radius-lg);
             overflow: hidden;
-            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+            box-shadow: var(--shadow-xl);
+            position: relative;
         }
 
         .album-cover {
             width: 100%;
             height: 100%;
             object-fit: cover;
-            display: none;
+            transition: transform 0.3s ease;
         }
 
-        .album-cover.show {
-            display: block;
-            animation: fadeIn 0.3s ease;
-        }
-
-        @keyframes fadeIn {
-            from { opacity: 0; }
-            to { opacity: 1; }
+        .album-cover:hover {
+            transform: scale(1.05);
         }
 
         .audio-player {
             width: 100%;
             margin-bottom: 32px;
-            height: 48px;
-            border-radius: 8px;
-        }
-
-        audio::-webkit-media-controls-panel {
-            background-color: #282828;
+            border-radius: var(--radius-md);
         }
 
         .answer-section {
-            margin-bottom: 24px;
+            margin-top: 32px;
         }
 
         .answer-input {
             width: 100%;
-            padding: 16px 20px;
-            font-size: 16px;
-            font-weight: 400;
-            background: #282828;
-            border: 2px solid #282828;
-            border-radius: 500px;
-            color: #ffffff;
+            padding: 16px 24px;
+            font-size: 18px;
+            background: var(--bg-tertiary);
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            border-radius: var(--radius-md);
+            color: var(--text-primary);
             margin-bottom: 16px;
-            transition: all 0.2s ease;
-            font-family: inherit;
-        }
-
-        .answer-input::placeholder {
-            color: #6a6a6a;
+            transition: var(--transition);
         }
 
         .answer-input:focus {
             outline: none;
-            border-color: #1db954;
-            background: #333333;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 4px rgba(29, 185, 84, 0.1);
         }
 
         .btn-group {
             display: flex;
-            gap: 12px;
+            gap: 16px;
         }
 
-        .btn {
+        .btn-group .btn {
             flex: 1;
-            padding: 16px 32px;
-            font-size: 16px;
-            font-weight: 700;
-            border: none;
-            border-radius: 500px;
-            cursor: pointer;
-            transition: all 0.2s ease;
-            font-family: inherit;
-            letter-spacing: 0.1em;
-            text-transform: uppercase;
         }
 
-        .btn:active {
-            transform: scale(0.96);
+        /* Game Over */
+        .game-over {
+            text-align: center;
+            padding: 80px 0;
         }
 
-        .btn-primary {
-            background: #1db954;
-            color: #000000;
+        .game-over h2 {
+            font-size: 64px;
+            font-weight: 900;
+            margin-bottom: 24px;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
         }
 
-        .btn-primary:hover {
-            background: #1ed760;
-            transform: scale(1.04);
+        .game-over p {
+            font-size: 24px;
+            color: var(--text-secondary);
+            margin-bottom: 48px;
         }
 
-        .btn-secondary {
-            background: transparent;
-            color: #ffffff;
-            border: 2px solid #727272;
+        .game-over .final-score {
+            font-size: 72px;
+            font-weight: 900;
+            color: var(--primary);
+            display: block;
+            margin: 32px 0;
         }
 
-        .btn-secondary:hover {
-            border-color: #ffffff;
-            transform: scale(1.04);
-        }
-
+        /* Messages */
         .message {
             padding: 16px 24px;
-            border-radius: 8px;
-            font-size: 14px;
+            border-radius: var(--radius-md);
             font-weight: 600;
             text-align: center;
-            display: none;
             margin-top: 24px;
+            display: none;
+        }
+
+        .message.show {
+            display: block;
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
         }
 
         .message.success {
-            background: #1db954;
-            color: #000000;
-            display: block;
+            background: rgba(16, 185, 129, 0.2);
+            border: 1px solid var(--accent-success);
+            color: var(--accent-success);
         }
 
         .message.error {
-            background: #e22134;
-            color: #ffffff;
-            display: block;
+            background: rgba(239, 68, 68, 0.2);
+            border: 1px solid var(--accent-error);
+            color: var(--accent-error);
         }
 
         .loading {
             text-align: center;
             padding: 100px 20px;
-            color: #b3b3b3;
         }
 
         .loading p {
-            font-size: 18px;
-            font-weight: 600;
+            font-size: 20px;
+            color: var(--text-secondary);
+            margin-top: 24px;
         }
 
-        .game-over {
-            text-align: center;
-            padding: 60px 20px;
-            display: none;
+        .loader {
+            width: 48px;
+            height: 48px;
+            border: 4px solid rgba(29, 185, 84, 0.2);
+            border-top-color: var(--primary);
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+            margin: 0 auto;
         }
 
-        .game-over h2 {
-            font-size: 56px;
-            font-weight: 900;
-            margin-bottom: 24px;
-            color: #1db954;
+        @keyframes spin {
+            to { transform: rotate(360deg); }
         }
 
-        .game-over p {
-            font-size: 24px;
-            margin-bottom: 40px;
-            color: #b3b3b3;
-        }
-
-        .game-over span {
-            color: #ffffff;
-            font-weight: 700;
-        }
-
-        .timer {
-            color: #1db954;
-        }
-
-        .timer.warning {
-            color: #e22134;
-            animation: pulse 1s ease-in-out infinite;
-        }
-
-        @keyframes pulse {
-            0%, 100% { opacity: 1; }
-            50% { opacity: 0.6; }
-        }
-
-        .hidden {
-            display: none;
-        }
-
+        /* Responsive */
         @media (max-width: 768px) {
-            .game-header h1 {
-                font-size: 32px;
-            }
-
-            .main-content {
-                padding: 24px;
+            .game-content {
+                padding: 32px 24px;
             }
 
             .score-board {
@@ -287,77 +323,133 @@
                 gap: 12px;
             }
 
-            .score-item {
-                padding: 20px;
-            }
-
-            .album-cover-container {
-                width: 100%;
-                height: auto;
-                aspect-ratio: 1;
-            }
-
             .btn-group {
                 flex-direction: column;
             }
 
-            .btn {
-                padding: 14px 24px;
+            .category-selection h2 {
+                font-size: 36px;
+            }
+
+            .game-over h2 {
+                font-size: 48px;
+            }
+
+            .game-over .final-score {
+                font-size: 56px;
             }
         }
     </style>
 </head>
 <body>
-    <div class="blindtest-container">
-        <div class="game-header">
-            <h1>Blind Test</h1>
-            <p>Devinez l'artiste de la chanson</p>
+    <div class="blindtest-wrapper">
+        <!-- Header with Logo -->
+        <div class="container" style="padding: 20px 0; display: flex; justify-content: space-between; align-items: center;">
+            <a href="/" style="display: flex; align-items: center; gap: 16px; text-decoration: none;">
+                <img src="/static/image.png" alt="ArmoniK" style="height: 60px; width: auto;">
+                <span style="font-size: 32px; font-weight: 900; background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;">ArmoniK</span>
+            </a>
+            <div style="display: flex; gap: 12px; align-items: center;">
+                <button onclick="showComingSoon('Room')" class="btn btn-secondary" style="padding: 10px 20px; font-size: 14px;">
+                    👥 Créer une room
+                </button>
+                <button onclick="showComingSoon('Connexion')" class="btn btn-primary" style="padding: 10px 24px; font-size: 14px;">
+                    🔐 Se connecter
+                </button>
+                <a href="/" class="btn btn-secondary" style="display: inline-flex; padding: 10px 20px; font-size: 14px;">
+                    ← Accueil
+                </a>
+            </div>
         </div>
 
-        <div class="score-board">
-            <div class="score-item">
-                <h3 id="score">0</h3>
-                <p>Score</p>
-            </div>
-            <div class="score-item">
-                <h3 id="round">0/5</h3>
-                <p>Manche</p>
-            </div>
-            <div class="score-item">
-                <h3 class="timer" id="timer">30</h3>
-                <p>Secondes</p>
-            </div>
-        </div>
+        <div class="game-container">
+            <!-- Category Selection Screen -->
+            <div id="category-selection" class="category-selection">
+                <h2>🎵 Choisissez votre catégorie</h2>
+                <p>Sélectionnez le style musical pour votre blind test</p>
+                
+                <div id="categories-grid" class="categories-grid">
+                    <!-- Categories will be loaded here -->
+                </div>
 
-        <div id="loading" class="loading">
-            <p>Chargement des morceaux...</p>
-        </div>
-
-        <div id="game-container" class="hidden main-content">
-            <div class="album-cover-container">
-                <img id="albumCover" class="album-cover" src="" alt="Album Cover">
-            </div>
-            
-            <audio id="audioPlayer" class="audio-player" controls>
-                <source id="audioSource" src="" type="audio/mpeg">
-                Votre navigateur ne supporte pas l'élément audio.
-            </audio>
-
-            <div class="answer-section">
-                <input type="text" id="answerInput" class="answer-input" placeholder="Qui est l'artiste ?" autocomplete="off">
-                <div class="btn-group">
-                    <button onclick="checkAnswer()" class="btn btn-primary">Valider</button>
-                    <button onclick="skipTrack()" class="btn btn-secondary">Passer</button>
+                <div class="text-center">
+                    <button id="start-game-btn" class="btn btn-primary" onclick="startGameWithCategory()" disabled>
+                        🚀 Commencer le Blind Test
+                    </button>
                 </div>
             </div>
 
-            <div id="message" class="message"></div>
-        </div>
+            <!-- Game Screen -->
+            <div id="game-screen" class="hidden">
+                <!-- Score Board -->
+                <div class="score-board">
+                    <div class="score-item">
+                        <span id="score" class="score-value">0</span>
+                        <span class="score-label">Score</span>
+                    </div>
+                    <div class="score-item">
+                        <span id="round" class="score-value">0/10</span>
+                        <span class="score-label">Manche</span>
+                    </div>
+                    <div class="score-item">
+                        <span id="timer" class="score-value">30</span>
+                        <span class="score-label">Secondes</span>
+                    </div>
+                </div>
 
-        <div id="gameOver" class="game-over">
-            <h2>Partie terminée</h2>
-            <p>Score final : <span id="finalScore">0</span> points</p>
-            <button onclick="restartGame()" class="btn btn-primary">Rejouer</button>
+                <div id="loading" class="loading">
+                    <div class="loader"></div>
+                    <p>Chargement des morceaux...</p>
+                </div>
+
+                <div id="game-container" class="hidden game-content">
+                    <div class="album-cover-wrapper">
+                        <img id="albumCover" class="album-cover" src="" alt="Album Cover">
+                    </div>
+                    
+                    <audio id="audioPlayer" class="audio-player" controls>
+                        <source id="audioSource" src="" type="audio/mpeg">
+                        Votre navigateur ne supporte pas l'élément audio.
+                    </audio>
+
+                    <div class="answer-section">
+                        <input 
+                            type="text" 
+                            id="answerInput" 
+                            class="answer-input" 
+                            placeholder="Qui est l'artiste ? 🎤" 
+                            autocomplete="off"
+                        >
+                        <div class="btn-group">
+                            <button onclick="checkAnswer()" class="btn btn-primary">
+                                ✓ Valider
+                            </button>
+                            <button onclick="skipTrack()" class="btn btn-secondary">
+                                → Passer
+                            </button>
+                        </div>
+                    </div>
+
+                    <div id="message" class="message"></div>
+                </div>
+
+                <div id="gameOver" class="game-over hidden">
+                    <h2>🏆 Partie terminée !</h2>
+                    <p>Votre score final :</p>
+                    <span id="finalScore" class="final-score">0</span>
+                    <p style="font-size: 18px; margin-top: 16px;">
+                        Vous avez terminé <strong id="roundsCompleted">0</strong> manches sur 10
+                    </p>
+                    <div class="flex justify-center gap-3" style="margin-top: 48px;">
+                        <button onclick="restartGame()" class="btn btn-primary">
+                            🔄 Rejouer
+                        </button>
+                        <a href="/" class="btn btn-secondary">
+                            🏠 Accueil
+                        </a>
+                    </div>
+                </div>
+            </div>
         </div>
     </div>
 
@@ -367,48 +459,121 @@
         let score = 0;
         let timeLeft = 30;
         let timerInterval = null;
+        let selectedCategory = null;
+        let categories = [];
 
-        // Charger les morceaux depuis l'API
-        async function loadTracks() {
+        const categoryIcons = {
+            'rap-fr': '🇫🇷',
+            'rap-us': '🇺🇸',
+            'pop': '🎵',
+            'old-school': '👴',
+            'afro': '🌍'
+        };
+
+        // Load categories
+        async function loadCategories() {
             try {
-                const response = await fetch('/api/blindtest/tracks');
-                if (!response.ok) throw new Error('Erreur chargement');
+                const response = await fetch('/api/blindtest/categories');
+                if (!response.ok) throw new Error('Error loading categories');
                 
-                tracks = await response.json();
-                if (tracks.length === 0) {
-                    alert('Aucun morceau disponible. Réessayez plus tard.');
-                    return;
-                }
-
-                document.getElementById('loading').classList.add('hidden');
-                document.getElementById('game-container').classList.remove('hidden');
-                startRound();
+                categories = await response.json();
+                displayCategories();
             } catch (error) {
-                document.getElementById('loading').innerHTML = '<p>❌ Erreur: ' + error.message + '</p>';
+                console.error('Error:', error);
+                showMessage('Impossible de charger les catégories', 'error');
             }
         }
 
-        // Démarrer une manche
-        function startRound() {
+        // Display categories
+        function displayCategories() {
+            const grid = document.getElementById('categories-grid');
+            grid.innerHTML = '';
+            
+            categories.forEach(category => {
+                const card = document.createElement('div');
+                card.className = 'category-card';
+                card.onclick = () => selectCategory(category.id);
+                
+                const icon = categoryIcons[category.id] || '🎵';
+                
+                card.innerHTML = `
+                    <span class="category-emoji">${icon}</span>
+                    <h3>${category.name}</h3>
+                    <p>${category.description}</p>
+                `;
+                
+                grid.appendChild(card);
+            });
+        }
+
+        // Select category
+        function selectCategory(categoryId) {
+            selectedCategory = categoryId;
+            
+            document.querySelectorAll('.category-card').forEach(card => {
+                card.classList.remove('selected');
+            });
+            
+            event.target.closest('.category-card').classList.add('selected');
+            document.getElementById('start-game-btn').disabled = false;
+        }
+
+        // Start game with selected category
+        function startGameWithCategory() {
+            if (!selectedCategory) {
+                alert('Veuillez sélectionner une catégorie');
+                return;
+            }
+            
+            document.getElementById('category-selection').classList.add('hidden');
+            document.getElementById('game-screen').classList.remove('hidden');
+            
+            loadTracks();
+        }
+
+        // Load tracks from API
+        async function loadTracks() {
+            try {
+                const response = await fetch(`/api/blindtest/tracks?category=${selectedCategory}`);
+                if (!response.ok) throw new Error('Error loading tracks');
+                
+                tracks = await response.json();
+                if (tracks.length === 0) {
+                    throw new Error('No tracks available');
+                }
+                
+                document.getElementById('loading').classList.add('hidden');
+                document.getElementById('game-container').classList.remove('hidden');
+                displayTrack();
+            } catch (error) {
+                console.error('Error:', error);
+                showMessage('Impossible de charger les morceaux', 'error');
+            }
+        }
+
+        // Display current track
+        function displayTrack() {
             if (currentTrackIndex >= tracks.length) {
                 endGame();
                 return;
             }
 
             const track = tracks[currentTrackIndex];
+            document.getElementById('albumCover').src = track.album_cover || '/static/image.png';
             document.getElementById('audioSource').src = track.preview_url;
             document.getElementById('audioPlayer').load();
             document.getElementById('audioPlayer').play();
-            
-            document.getElementById('albumCover').src = track.album_cover;
-            document.getElementById('albumCover').classList.remove('show');
-            
-            document.getElementById('round').textContent = `${currentTrackIndex + 1}/5`;
             document.getElementById('answerInput').value = '';
             document.getElementById('answerInput').focus();
             document.getElementById('message').className = 'message';
+            
+            document.getElementById('round').textContent = `${currentTrackIndex + 1}/10`;
+            
+            startTimer();
+        }
 
-            // Démarrer le timer
+        // Start timer
+        function startTimer() {
             timeLeft = 30;
             updateTimer();
             timerInterval = setInterval(() => {
@@ -421,100 +586,189 @@
             }, 1000);
         }
 
+        // Update timer display
         function updateTimer() {
             const timerEl = document.getElementById('timer');
             timerEl.textContent = timeLeft;
             
-            // Ajouter effet d'alerte si temps faible
             if (timeLeft <= 10) {
-                timerEl.classList.add('warning');
+                timerEl.classList.add('timer-warning');
             } else {
-                timerEl.classList.remove('warning');
+                timerEl.classList.remove('timer-warning');
             }
         }
 
-        // Normaliser une chaîne (retirer accents, ponctuation, espaces)
-        function normalizeString(str) {
-            return str
-                .toLowerCase()
-                .normalize("NFD")
-                .replace(/[\u0300-\u036f]/g, "")
-                .replace(/[^a-z0-9]/g, "");
-        }
-
-        // Vérifier la réponse
+        // Check answer
         function checkAnswer() {
-            const userAnswer = document.getElementById('answerInput').value.trim();
-            if (!userAnswer) return;
-
-            const track = tracks[currentTrackIndex];
-            const normalizedAnswer = normalizeString(userAnswer);
-            const normalizedArtist = normalizeString(track.artist);
-
-            if (normalizedAnswer === normalizedArtist) {
-                // Bonne réponse !
-                clearInterval(timerInterval);
-                const points = 100 + (timeLeft * 3); // Base 100 + bonus temps
-                score += points;
-                document.getElementById('score').textContent = score;
-                showAnswer(true);
-            } else {
-                document.getElementById('message').className = 'message error';
-                document.getElementById('message').textContent = 'Incorrect, essayez encore !';
+            const userAnswer = document.getElementById('answerInput').value.trim().toLowerCase();
+            
+            // Si la réponse est vide, on ne fait rien
+            if (userAnswer === '') {
+                return;
             }
+            
+            const correctAnswer = tracks[currentTrackIndex].artist.toLowerCase();
+            
+            clearInterval(timerInterval);
+            
+            const isCorrect = userAnswer.includes(correctAnswer) || correctAnswer.includes(userAnswer);
+            showAnswer(isCorrect);
         }
 
-        // Afficher la réponse
-        function showAnswer(correct) {
+        // Show answer
+        function showAnswer(isCorrect) {
             const track = tracks[currentTrackIndex];
-            document.getElementById('albumCover').classList.add('show');
+            const messageEl = document.getElementById('message');
             
-            if (correct) {
-                document.getElementById('message').className = 'message success';
-                document.getElementById('message').textContent = `Bravo ! C'est ${track.artist} - "${track.title}"`;
+            if (isCorrect) {
+                const points = Math.max(10, Math.floor((timeLeft / 30) * 100));
+                score += points;
+                messageEl.textContent = `✓ Correct ! +${points} points - ${track.artist} - ${track.title}`;
+                messageEl.className = 'message success show';
             } else {
-                document.getElementById('message').className = 'message error';
-                document.getElementById('message').textContent = `Temps écoulé ! C'était ${track.artist} - "${track.title}"`;
+                messageEl.textContent = `✗ Raté ! C'était ${track.artist} - ${track.title}`;
+                messageEl.className = 'message error show';
             }
-
-            document.getElementById('answerInput').disabled = true;
-            currentTrackIndex++;
+            
+            document.getElementById('score').textContent = score;
+            document.getElementById('audioPlayer').pause();
+            
             setTimeout(() => {
-                document.getElementById('answerInput').disabled = false;
-                startRound();
+                currentTrackIndex++;
+                displayTrack();
             }, 3000);
         }
 
-        // Passer la chanson
+        // Skip track
         function skipTrack() {
             clearInterval(timerInterval);
             showAnswer(false);
         }
 
-        // Fin du jeu
+        // End game
         function endGame() {
             document.getElementById('game-container').classList.add('hidden');
-            document.getElementById('gameOver').style.display = 'block';
+            document.getElementById('gameOver').classList.remove('hidden');
             document.getElementById('finalScore').textContent = score;
+            document.getElementById('roundsCompleted').textContent = currentTrackIndex;
         }
 
-        // Recommencer
+        // Restart game
         function restartGame() {
             currentTrackIndex = 0;
             score = 0;
+            selectedCategory = null;
             document.getElementById('score').textContent = 0;
-            document.getElementById('gameOver').style.display = 'none';
-            document.getElementById('loading').classList.remove('hidden');
-            loadTracks();
+            document.getElementById('gameOver').classList.add('hidden');
+            document.getElementById('game-screen').classList.add('hidden');
+            document.getElementById('category-selection').classList.remove('hidden');
+            document.getElementById('start-game-btn').disabled = true;
+            
+            document.querySelectorAll('.category-card').forEach(card => {
+                card.classList.remove('selected');
+            });
         }
 
-        // Valider avec Entrée
+        // Show message
+        function showMessage(text, type) {
+            const messageEl = document.getElementById('message');
+            messageEl.textContent = text;
+            messageEl.className = `message ${type} show`;
+            setTimeout(() => {
+                messageEl.className = 'message';
+            }, 3000);
+        }
+
+        // Handle Enter key
         document.addEventListener('DOMContentLoaded', () => {
             document.getElementById('answerInput').addEventListener('keypress', (e) => {
                 if (e.key === 'Enter') checkAnswer();
             });
-            loadTracks();
+            loadCategories();
         });
+
+        // Show coming soon message
+        function showComingSoon(feature) {
+            const overlay = document.createElement('div');
+            overlay.style.cssText = `
+                position: fixed;
+                top: 0;
+                left: 0;
+                width: 100%;
+                height: 100%;
+                background: rgba(0, 0, 0, 0.8);
+                backdrop-filter: blur(8px);
+                display: flex;
+                justify-content: center;
+                align-items: center;
+                z-index: 1000;
+                animation: fadeIn 0.3s ease;
+            `;
+
+            const modal = document.createElement('div');
+            modal.style.cssText = `
+                background: var(--bg-card);
+                backdrop-filter: blur(20px);
+                border: 1px solid rgba(255, 255, 255, 0.1);
+                border-radius: var(--radius-xl);
+                padding: 48px;
+                max-width: 500px;
+                text-align: center;
+                box-shadow: var(--shadow-xl);
+                animation: slideUp 0.3s ease;
+            `;
+
+            modal.innerHTML = `
+                <div style="font-size: 64px; margin-bottom: 24px;">🚀</div>
+                <h3 style="font-size: 32px; font-weight: 800; margin-bottom: 16px; color: var(--text-primary);">
+                    ${feature} - Bientôt disponible
+                </h3>
+                <p style="font-size: 18px; color: var(--text-secondary); margin-bottom: 32px; line-height: 1.8;">
+                    ${feature === 'Room' ? 
+                        'Créez des salles privées pour jouer avec vos amis ! Cette fonctionnalité arrive très prochainement.' :
+                        'Créez un compte pour sauvegarder vos scores et défier vos amis ! Bientôt disponible.'
+                    }
+                </p>
+                <button onclick="this.closest('.overlay-modal').remove()" class="btn btn-primary" style="width: 100%;">
+                    Compris ! 👍
+                </button>
+            `;
+
+            overlay.className = 'overlay-modal';
+            overlay.appendChild(modal);
+            document.body.appendChild(overlay);
+
+            overlay.addEventListener('click', (e) => {
+                if (e.target === overlay) overlay.remove();
+            });
+
+            document.addEventListener('keydown', function escapeHandler(e) {
+                if (e.key === 'Escape') {
+                    overlay.remove();
+                    document.removeEventListener('keydown', escapeHandler);
+                }
+            });
+        }
+
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes fadeIn {
+                from { opacity: 0; }
+                to { opacity: 1; }
+            }
+            @keyframes slideUp {
+                from { opacity: 0; transform: translateY(30px); }
+                to { opacity: 1; transform: translateY(0); }
+            }
+        `;
+        document.head.appendChild(style);
     </script>
+
+    <!-- Footer -->
+    <footer class="footer" style="margin-top: 60px;">
+        <div class="container">
+            <p>© 2025 ArmoniK - Projet réalisé avec ❤️ par <a href="https://dyskolos.fr" target="_blank" style="color: var(--primary); text-decoration: none;">Dyskolos</a>, Malsa, Xeax & Tatoune</p>
+        </div>
+    </footer>
 </body>
 </html>

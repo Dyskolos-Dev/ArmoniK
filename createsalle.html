@@ -1,12 +1,80 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="fr">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Créer une salle</title>
+    <title>Créer une salle - ArmoniK</title>
+    <link rel="icon" type="image/x-icon" href="/static/favicon.ico">
+    <link rel="stylesheet" href="/static/style.css">
 </head>
 <body>
-    <h1>Voici le code de la salle : </h1>
-    <h2>Participant : </h2>
+    <div class="container" style="padding-top: 40px; display: flex; justify-content: space-between; align-items: center;">
+        <a href="/" style="display: flex; align-items: center; gap: 16px; text-decoration: none;">
+            <img src="/static/image.png" alt="ArmoniK" style="height: 60px; width: auto;">
+            <span style="font-size: 32px; font-weight: 900; background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;">ArmoniK</span>
+        </a>
+        <a href="/" class="btn btn-secondary">← Retour à l'accueil</a>
+    </div>
+
+    <div class="form-container">
+        <h2>🎮 Créer une salle</h2>
+        <p>Configurez votre partie multijoueur</p>
+
+        <div class="alert alert-info">
+            <span>ℹ️</span>
+            <span>Le mode multijoueur sera bientôt disponible !</span>
+        </div>
+
+        <form>
+            <div class="input-group">
+                <label class="input-label">Nom de la salle</label>
+                <input type="text" class="input" placeholder="Ma super salle de blind test" disabled>
+            </div>
+
+            <div class="input-group">
+                <label class="input-label">Nombre de joueurs</label>
+                <select class="input" disabled>
+                    <option>2 joueurs</option>
+                    <option>4 joueurs</option>
+                    <option>8 joueurs</option>
+                </select>
+            </div>
+
+            <div class="input-group">
+                <label class="input-label">Catégorie musicale</label>
+                <select class="input" disabled>
+                    <option>Rap Français</option>
+                    <option>Rap US</option>
+                    <option>Pop Internationale</option>
+                    <option>Old School Rap FR</option>
+                    <option>Afro & Dancehall</option>
+                </select>
+            </div>
+
+            <div class="input-group">
+                <label class="input-label">Nombre de manches</label>
+                <input type="number" class="input" value="10" min="5" max="20" disabled>
+            </div>
+
+            <button type="button" class="btn btn-primary" style="width: 100%;" disabled>
+                🚀 Créer la salle
+            </button>
+        </form>
+
+        <div class="text-center mt-3">
+            <p style="color: var(--text-secondary); font-size: 14px;">
+                En attendant, profitez du mode solo !
+            </p>
+            <a href="/blindtest" class="btn btn-outline" style="margin-top: 16px;">
+                Jouer en solo →
+            </a>
+        </div>
+    </div>
+
+    <footer class="footer">
+        <div class="container">
+            <p>© 2025 ArmoniK - Projet réalisé avec ❤️ par <a href="https://dyskolos.fr" target="_blank" style="color: var(--primary); text-decoration: none;">Dyskolos</a>, Malsa, Xeax & Tatoune</p>
+        </div>
+    </footer>
 </body>
 </html>

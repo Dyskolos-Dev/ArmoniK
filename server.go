@@ -53,6 +53,7 @@ func main() {
 	http.HandleFunc("/blindtest", BlindTest)
 
 	// API pour le blind test
+	http.HandleFunc("/api/blindtest/categories", GetCategoriesHandler)
 	http.HandleFunc("/api/blindtest/tracks", GetBlindTestTracksHandler)
 
 	log.Println("🎵 Serveur démarré sur http://localhost:8083")
