@@ -105,8 +105,9 @@ go run cmd/server/main.go
 | Pseudo GitHub | Rôle |
 |---------------|------|
 | @guiarthur7   | Développeur  |
-| @dyskolos_    | Développeur  |
+| @dyskolos-Dev | Développeur  |
 | @TatouneYnov  | Développeur  |
+| @Xeax69       | Développeur  |
 
 ## 📝 Notes
 
