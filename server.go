@@ -8,6 +8,8 @@ import (
 	"net/http"
 	"time"
 
+	"golang.org/x/crypto/bcrypt"
+
 	_ "github.com/mattn/go-sqlite3"
 )
 
@@ -89,8 +91,14 @@ func RegisterHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	hashedPassword, err := bcrypt.GenerateFromPassword([]byte(user.Password), bcrypt.DefaultCost)
+	if err != nil {
+		http.Error(w, "❌ Erreur lors du cryptage", http.StatusInternalServerError)
+		return
+	}
+
 	_, err = DB.Exec(`INSERT INTO users(email, username, password) VALUES (?, ?, ?)`,
-		user.Email, user.Username, user.Password)
+		user.Email, user.Username, string(hashedPassword))
 
 	if err != nil {
 		http.Error(w, "❌ Erreur lors de l'inscription", http.StatusInternalServerError)
@@ -132,7 +140,13 @@ func LoginHandler(w http.ResponseWriter, r *http.Request) {
 	var dbPassword string
 	err := DB.QueryRow(`SELECT password FROM users WHERE username = ?`, username).Scan(&dbPassword)
 
-	if err != nil || dbPassword != password {
+	if err != nil {
+		http.Error(w, "❌ Identifiants incorrects", http.StatusUnauthorized)
+		return
+	}
+
+	err = bcrypt.CompareHashAndPassword([]byte(dbPassword), []byte(password))
+	if err != nil {
 		http.Error(w, "❌ Identifiants incorrects", http.StatusUnauthorized)
 		return
 	}
