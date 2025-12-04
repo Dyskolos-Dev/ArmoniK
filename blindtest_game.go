@@ -1,6 +1,7 @@
 package main
 
 import (
+	"fmt"
 	"log"
 	"strings"
 	"sync"
@@ -121,13 +122,20 @@ func (gs *GameSession) HandleAnswer(answer string) {
 
 	track := gs.Tracks[gs.CurrentTrack]
 
-	// Normaliser la réponse - On devine maintenant le TITRE
+	// Normaliser la réponse
 	normalizedAnswer := normalizeString(answer)
 	normalizedTitle := normalizeString(track.Title)
+	normalizedArtist := normalizeString(track.Artist)
 
-	isCorrect := normalizedAnswer == normalizedTitle ||
+	// Vérifier le titre
+	titleCorrect := normalizedAnswer == normalizedTitle ||
 		contains(normalizedTitle, normalizedAnswer) ||
 		contains(normalizedAnswer, normalizedTitle)
+
+	// Vérifier l'artiste
+	artistCorrect := normalizedAnswer == normalizedArtist ||
+		contains(normalizedArtist, normalizedAnswer) ||
+		contains(normalizedAnswer, normalizedArtist)
 
 	gs.AnswerRevealed = true
 	if gs.Timer != nil {
@@ -136,16 +144,30 @@ func (gs *GameSession) HandleAnswer(answer string) {
 
 	var message string
 	var messageType string
+	points := 0
 
-	if isCorrect {
-		points := calculatePoints(gs.TimeLeft, gs.TimePerRound)
-		gs.Score += points
-		message = "Bravo ! C'était bien " + track.Title + " par " + track.Artist
+	if titleCorrect && artistCorrect {
+		// Les deux corrects : bonus maximum !
+		points = calculatePoints(gs.TimeLeft, gs.TimePerRound, "both")
+		message = "🔥 PARFAIT ! Titre ET artiste corrects ! +" + fmt.Sprint(points) + " points"
+		messageType = "success"
+	} else if titleCorrect {
+		// Seulement le titre
+		points = calculatePoints(gs.TimeLeft, gs.TimePerRound, "title")
+		message = "✓ Bon titre ! C'était " + track.Title + " par " + track.Artist + " (+" + fmt.Sprint(points) + " points)"
+		messageType = "success"
+	} else if artistCorrect {
+		// Seulement l'artiste
+		points = calculatePoints(gs.TimeLeft, gs.TimePerRound, "artist")
+		message = "✓ Bon artiste ! C'était " + track.Title + " par " + track.Artist + " (+" + fmt.Sprint(points) + " points)"
 		messageType = "success"
 	} else {
-		message = "Raté ! C'était " + track.Title + " par " + track.Artist
+		// Aucun correct
+		message = "✗ Raté ! C'était " + track.Title + " par " + track.Artist
 		messageType = "error"
 	}
+
+	gs.Score += points
 
 	// Envoyer la réponse avec reveal de la pochette
 	gs.sendGameState(true, message, messageType)
@@ -276,12 +298,24 @@ func (gs *GameSession) sendTimerUpdate() {
 	}
 }
 
-func calculatePoints(timeLeft int, totalTime int) int {
-	// Points en fonction de la rapidité de réponse
-	// Plus on répond vite, plus on gagne de points
-	basePoints := 10
-	timeBonus := int(float64(timeLeft) / float64(totalTime) * 90) // Max 90 points bonus
-	return basePoints + timeBonus
+func calculatePoints(timeLeft int, totalTime int, answerType string) int {
+	// Calculer le bonus de temps (0-90 points selon rapidité)
+	timeBonus := int(float64(timeLeft) / float64(totalTime) * 90)
+
+	// Points selon le type de réponse
+	switch answerType {
+	case "both":
+		// Titre ET artiste : 50 points de base + bonus temps
+		return 50 + timeBonus
+	case "title":
+		// Seulement titre : 30 points de base + bonus temps
+		return 30 + timeBonus
+	case "artist":
+		// Seulement artiste : 20 points de base + bonus temps
+		return 20 + timeBonus
+	default:
+		return 0
+	}
 }
 
 func normalizeString(s string) string {
