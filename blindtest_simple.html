@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Blind Test - ArmoniK</title>
+    <link rel="icon" type="image/x-icon" href="/static/favicon.ico">
+    <link rel="stylesheet" href="/static/style.css">
+    <style>
+        .game-wrapper {
+            max-width: 900px;
+            margin: 40px auto;
+            padding: 24px;
+        }
+
+        .score-board {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+            margin-bottom: 32px;
+        }
+
+        .score-item {
+            background: var(--bg-card);
+            border-radius: var(--radius-md);
+            padding: 24px;
+            text-align: center;
+        }
+
+        .score-value {
+            font-size: 48px;
+            font-weight: 900;
+            color: var(--primary);
+            display: block;
+        }
+
+        .score-label {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+        }
+
+        .game-content {
+            background: var(--bg-card);
+            border-radius: var(--radius-xl);
+            padding: 48px;
+        }
+
+        .album-cover-wrapper {
+            width: 100%;
+            max-width: 400px;
+            aspect-ratio: 1;
+            margin: 0 auto 32px;
+            border-radius: var(--radius-lg);
+            overflow: hidden;
+            box-shadow: var(--shadow-xl);
+        }
+
+        .album-cover {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            filter: blur(40px) brightness(0.3);
+            transition: filter 0.5s ease;
+        }
+
+        .album-cover.revealed {
+            filter: none;
+        }
+
+        .audio-player {
+            width: 100%;
+            margin-bottom: 32px;
+        }
+
+        .answer-form {
+            margin-top: 32px;
+        }
+
+        .answer-input {
+            width: 100%;
+            padding: 16px 24px;
+            font-size: 18px;
+            background: var(--bg-tertiary);
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            border-radius: var(--radius-md);
+            color: var(--text-primary);
+            margin-bottom: 16px;
+        }
+
+        .answer-input:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 16px;
+        }
+
+        .btn-group .btn {
+            flex: 1;
+        }
+
+        .message {
+            padding: 16px 24px;
+            border-radius: var(--radius-md);
+            font-weight: 600;
+            text-align: center;
+            margin-top: 24px;
+            display: none;
+        }
+
+        .message.show {
+            display: block;
+        }
+
+        .message.success {
+            background: rgba(16, 185, 129, 0.2);
+            border: 1px solid var(--accent-success);
+            color: var(--accent-success);
+        }
+
+        .message.error {
+            background: rgba(239, 68, 68, 0.2);
+            border: 1px solid var(--accent-error);
+            color: var(--accent-error);
+        }
+
+        .timer.warning {
+            color: var(--accent-error) !important;
+            animation: pulse 1s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.6; }
+        }
+
+        .category-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+            margin: 32px 0;
+        }
+
+        .category-card {
+            background: var(--bg-card);
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            border-radius: var(--radius-lg);
+            padding: 24px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .category-card:hover {
+            border-color: var(--primary);
+            transform: translateY(-4px);
+        }
+
+        .category-card.selected {
+            border-color: var(--primary);
+            background: rgba(29, 185, 84, 0.1);
+        }
+
+        .game-over {
+            text-align: center;
+            padding: 60px 20px;
+        }
+
+        .game-over h2 {
+            font-size: 56px;
+            font-weight: 900;
+            color: var(--primary);
+            margin-bottom: 24px;
+        }
+
+        .final-score {
+            font-size: 72px;
+            font-weight: 900;
+            color: var(--primary);
+        }
+    </style>
+</head>
+<body>
+    <div class="game-wrapper">
+        <div class="container" style="padding: 20px 0; margin-bottom: 20px;">
+            <a href="/" class="btn btn-secondary">← Accueil</a>
+        </div>
+
+        <!-- Category Selection -->
+        <div id="category-screen">
+            <h1 style="text-align: center; margin-bottom: 16px;">🎵 Choisissez une catégorie</h1>
+            <div id="category-grid" class="category-grid"></div>
+            <div style="text-align: center; margin-top: 32px;">
+                <button id="start-btn" class="btn btn-primary" disabled>Commencer</button>
+            </div>
+        </div>
+
+        <!-- Game Screen -->
+        <div id="game-screen" class="hidden">
+            <div class="score-board">
+                <div class="score-item">
+                    <span id="score" class="score-value">0</span>
+                    <span class="score-label">Score</span>
+                </div>
+                <div class="score-item">
+                    <span id="round" class="score-value">0/10</span>
+                    <span class="score-label">Manche</span>
+                </div>
+                <div class="score-item">
+                    <span id="timer" class="score-value">30</span>
+                    <span class="score-label">Secondes</span>
+                </div>
+            </div>
+
+            <div class="game-content">
+                <div class="album-cover-wrapper">
+                    <img id="album-cover" class="album-cover" src="/static/image.png" alt="Album">
+                </div>
+
+                <audio id="audio-player" class="audio-player" controls>
+                    <source id="audio-source" src="" type="audio/mpeg">
+                </audio>
+
+                <div class="answer-form">
+                    <input 
+                        type="text" 
+                        id="answer-input" 
+                        class="answer-input" 
+                        placeholder="Qui est l'artiste ?" 
+                        autocomplete="off"
+                    >
+                    <div class="btn-group">
+                        <button id="submit-btn" class="btn btn-primary">✓ Valider</button>
+                        <button id="skip-btn" class="btn btn-secondary">→ Passer</button>
+                    </div>
+                </div>
+
+                <div id="message" class="message"></div>
+            </div>
+        </div>
+
+        <!-- Game Over Screen -->
+        <div id="gameover-screen" class="game-over hidden">
+            <h2>🏆 Partie terminée !</h2>
+            <p class="final-score" id="final-score">0</p>
+            <p style="margin: 24px 0; font-size: 20px; color: var(--text-secondary);">
+                <span id="rounds-completed">0</span> manches complétées
+            </p>
+            <button id="restart-btn" class="btn btn-primary">🔄 Rejouer</button>
+            <a href="/" class="btn btn-secondary" style="margin-left: 16px;">🏠 Accueil</a>
+        </div>
+    </div>
+
+    <script>
+        // WebSocket connection - ONLY for communication, NO LOGIC
+        let ws = null;
+        let selectedCategory = null;
+
+        // Connect WebSocket
+        function connectWS() {
+            const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+            ws = new WebSocket(protocol + '//' + window.location.host + '/ws/blindtest');
+
+            ws.onmessage = function(event) {
+                const msg = JSON.parse(event.data);
+                handleMessage(msg);
+            };
+
+            ws.onerror = function(error) {
+                console.error('WebSocket error:', error);
+            };
+
+            ws.onclose = function() {
+                console.log('WebSocket closed');
+            };
+        }
+
+        // Handle messages from server
+        function handleMessage(msg) {
+            switch(msg.type) {
+                case 'game_state':
+                    updateGameState(msg.payload);
+                    break;
+                case 'timer_update':
+                    updateTimer(msg.payload.time_left);
+                    break;
+                case 'game_over':
+                    showGameOver(msg.payload);
+                    break;
+                case 'error':
+                    alert(msg.payload.message);
+                    break;
+            }
+        }
+
+        // Update game state (no logic, just UI updates)
+        function updateGameState(state) {
+            document.getElementById('score').textContent = state.score;
+            document.getElementById('round').textContent = state.current_track + '/' + state.total_tracks;
+            document.getElementById('timer').textContent = state.time_left;
+
+            const cover = document.getElementById('album-cover');
+            cover.src = state.album_cover || '/static/image.png';
+            
+            if (state.reveal_cover) {
+                cover.classList.add('revealed');
+            } else {
+                cover.classList.remove('revealed');
+            }
+
+            const audio = document.getElementById('audio-player');
+            const source = document.getElementById('audio-source');
+            source.src = state.preview_url;
+            audio.load();
+            audio.play();
+
+            const messageEl = document.getElementById('message');
+            if (state.message) {
+                messageEl.textContent = state.message;
+                messageEl.className = 'message show ' + state.message_type;
+            } else {
+                messageEl.className = 'message';
+            }
+
+            document.getElementById('answer-input').value = '';
+            document.getElementById('answer-input').focus();
+        }
+
+        // Update timer (animation only)
+        function updateTimer(timeLeft) {
+            const timerEl = document.getElementById('timer');
+            timerEl.textContent = timeLeft;
+            
+            if (timeLeft <= 10) {
+                timerEl.classList.add('warning');
+            } else {
+                timerEl.classList.remove('warning');
+            }
+        }
+
+        // Show game over screen
+        function showGameOver(state) {
+            document.getElementById('game-screen').classList.add('hidden');
+            document.getElementById('gameover-screen').classList.remove('hidden');
+            document.getElementById('final-score').textContent = state.score;
+            document.getElementById('rounds-completed').textContent = state.current_track;
+        }
+
+        // Load categories
+        fetch('/api/blindtest/categories')
+            .then(r => r.json())
+            .then(categories => {
+                const grid = document.getElementById('category-grid');
+                categories.forEach(cat => {
+                    const card = document.createElement('div');
+                    card.className = 'category-card';
+                    card.innerHTML = '<h3>' + cat.name + '</h3><p style="font-size: 14px; color: var(--text-secondary); margin-top: 8px;">' + cat.description + '</p>';
+                    card.onclick = function() {
+                        document.querySelectorAll('.category-card').forEach(c => c.classList.remove('selected'));
+                        card.classList.add('selected');
+                        selectedCategory = cat.id;
+                        document.getElementById('start-btn').disabled = false;
+                    };
+                    grid.appendChild(card);
+                });
+            });
+
+        // Start game button
+        document.getElementById('start-btn').onclick = function() {
+            if (!selectedCategory) return;
+            connectWS();
+            document.getElementById('category-screen').classList.add('hidden');
+            document.getElementById('game-screen').classList.remove('hidden');
+            
+            // Wait for connection then start
+            setTimeout(() => {
+                ws.send(JSON.stringify({
+                    type: 'start_game',
+                    payload: { category: selectedCategory }
+                }));
+            }, 100);
+        };
+
+        // Submit answer button
+        document.getElementById('submit-btn').onclick = function() {
+            const answer = document.getElementById('answer-input').value.trim();
+            if (!answer) return;
+            
+            ws.send(JSON.stringify({
+                type: 'submit_answer',
+                payload: { answer: answer }
+            }));
+        };
+
+        // Skip button
+        document.getElementById('skip-btn').onclick = function() {
+            ws.send(JSON.stringify({
+                type: 'skip',
+                payload: {}
+            }));
+        };
+
+        // Restart button
+        document.getElementById('restart-btn').onclick = function() {
+            ws.send(JSON.stringify({
+                type: 'restart',
+                payload: {}
+            }));
+            ws.close();
+            location.reload();
+        };
+
+        // Enter key to submit
+        document.getElementById('answer-input').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                document.getElementById('submit-btn').click();
+            }
+        });
+    </script>
+</body>
+</html>

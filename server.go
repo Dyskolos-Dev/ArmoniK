@@ -236,7 +236,7 @@ func JoinSalle(w http.ResponseWriter, r *http.Request) {
 }
 
 func BlindTest(w http.ResponseWriter, r *http.Request) {
-	tmpl, err := template.ParseFiles("blindtest.html")
+	tmpl, err := template.ParseFiles("blindtest_simple.html")
 	if err != nil {
 		http.Error(w, "Erreur chargement page", http.StatusInternalServerError)
 		return
@@ -267,6 +267,7 @@ func main() {
 	// API pour le blind test
 	http.HandleFunc("/api/blindtest/categories", GetCategoriesHandler)
 	http.HandleFunc("/api/blindtest/tracks", GetBlindTestTracksHandler)
+	http.HandleFunc("/ws/blindtest", BlindTestWSHandler)
 
 	log.Println("🎵 Serveur démarré sur http://localhost:8083")
 	log.Fatal(http.ListenAndServe(":8083", nil))
