@@ -76,7 +76,7 @@ type deezerResponse struct {
 
 // Charger les catégories depuis le fichier JSON
 func loadCategories() error {
-	file, err := os.ReadFile("categories.json")
+	file, err := os.ReadFile("config/categories.json")
 	if err != nil {
 		return err
 	}

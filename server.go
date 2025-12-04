@@ -54,7 +54,7 @@ func InitDB() {
 }
 
 func RegisterPage(w http.ResponseWriter, r *http.Request) {
-	tmpl, err := template.ParseFiles("register.html")
+	tmpl, err := template.ParseFiles("templates/register.html")
 	if err != nil {
 		http.Error(w, "Erreur template", http.StatusInternalServerError)
 		return
@@ -115,7 +115,7 @@ func RegisterHandler(w http.ResponseWriter, r *http.Request) {
 }
 
 func LoginPage(w http.ResponseWriter, r *http.Request) {
-	tmpl, err := template.ParseFiles("login.html")
+	tmpl, err := template.ParseFiles("templates/login.html")
 	if err != nil {
 		log.Fatal(err)
 	}
@@ -179,7 +179,7 @@ func Home(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 
-	tmpl, err := template.ParseFiles("index.html")
+	tmpl, err := template.ParseFiles("templates/index.html")
 	if err != nil {
 		http.Error(w, "Erreur template", http.StatusInternalServerError)
 		return
@@ -209,7 +209,7 @@ func Logout(w http.ResponseWriter, r *http.Request) {
 }
 
 func Multiplayer(w http.ResponseWriter, r *http.Request) {
-	tmpl, err := template.ParseFiles("multiplayer.html")
+	tmpl, err := template.ParseFiles("templates/multiplayer.html")
 	if err != nil {
 		http.Error(w, "Erreur template", http.StatusInternalServerError)
 		return
@@ -218,7 +218,7 @@ func Multiplayer(w http.ResponseWriter, r *http.Request) {
 }
 
 func CreateSalle(w http.ResponseWriter, r *http.Request) {
-	tmpl, err := template.ParseFiles("createsalle.html")
+	tmpl, err := template.ParseFiles("templates/createsalle.html")
 	if err != nil {
 		http.Error(w, "Erreur template", http.StatusInternalServerError)
 		return
@@ -227,7 +227,7 @@ func CreateSalle(w http.ResponseWriter, r *http.Request) {
 }
 
 func JoinSalle(w http.ResponseWriter, r *http.Request) {
-	tmpl, err := template.ParseFiles("joinsalle.html")
+	tmpl, err := template.ParseFiles("templates/joinsalle.html")
 	if err != nil {
 		http.Error(w, "Erreur template", http.StatusInternalServerError)
 		return
@@ -236,7 +236,7 @@ func JoinSalle(w http.ResponseWriter, r *http.Request) {
 }
 
 func BlindTest(w http.ResponseWriter, r *http.Request) {
-	tmpl, err := template.ParseFiles("blindtest_simple.html")
+	tmpl, err := template.ParseFiles("templates/blindtest.html")
 	if err != nil {
 		http.Error(w, "Erreur chargement page", http.StatusInternalServerError)
 		return
