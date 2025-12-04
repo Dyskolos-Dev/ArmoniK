@@ -20,53 +20,37 @@
         <h2>🎮 Créer une salle</h2>
         <p>Configurez votre partie multijoueur</p>
 
-        <div class="alert alert-info">
-            <span>ℹ️</span>
-            <span>Le mode multijoueur sera bientôt disponible !</span>
-        </div>
-
-        <form>
-            <div class="input-group">
-                <label class="input-label">Nom de la salle</label>
-                <input type="text" class="input" placeholder="Ma super salle de blind test" disabled>
-            </div>
-
+        <form method="POST" action="/createsalle">
             <div class="input-group">
                 <label class="input-label">Nombre de joueurs</label>
-                <select class="input" disabled>
-                    <option>2 joueurs</option>
-                    <option>4 joueurs</option>
-                    <option>8 joueurs</option>
+                <select name="max_players" class="input" required>
+                    <option value="2">2 joueurs</option>
+                    <option value="4" selected>4 joueurs</option>
+                    <option value="8">8 joueurs</option>
                 </select>
             </div>
 
             <div class="input-group">
                 <label class="input-label">Catégorie musicale</label>
-                <select class="input" disabled>
-                    <option>Rap Français</option>
-                    <option>Rap US</option>
-                    <option>Pop Internationale</option>
-                    <option>Old School Rap FR</option>
-                    <option>Afro & Dancehall</option>
+                <select name="category" class="input" required>
+                    <option value="rap-fr" selected>Rap Français</option>
+                    <option value="rap-us">Rap US</option>
+                    <option value="pop-international">Pop Internationale</option>
+                    <option value="afro-dancehall">Afro & Dancehall</option>
                 </select>
             </div>
 
-            <div class="input-group">
-                <label class="input-label">Nombre de manches</label>
-                <input type="number" class="input" value="10" min="5" max="20" disabled>
-            </div>
-
-            <button type="button" class="btn btn-primary" style="width: 100%;" disabled>
-                🚀 Créer la salle
+            <button type="submit" class="btn btn-primary" style="width: 100%;">
+                🚀 Créer le lobby
             </button>
         </form>
 
         <div class="text-center mt-3">
             <p style="color: var(--text-secondary); font-size: 14px;">
-                En attendant, profitez du mode solo !
+                Une fois créé, partagez le code du lobby avec vos amis !
             </p>
             <a href="/blindtest" class="btn btn-outline" style="margin-top: 16px;">
-                Jouer en solo →
+                Ou jouer en solo →
             </a>
         </div>
     </div>

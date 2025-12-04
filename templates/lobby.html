@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lobby {{.Lobby.Code}} - ArmoniK</title>
+    <link rel="icon" type="image/x-icon" href="/static/favicon.ico">
+    <link rel="stylesheet" href="/static/style.css">
+    <style>
+        .lobby-container {
+            max-width: 1000px;
+            margin: 40px auto;
+            padding: 24px;
+        }
+        
+        .lobby-header {
+            background: var(--bg-card);
+            border-radius: var(--radius-xl);
+            padding: 32px;
+            margin-bottom: 32px;
+            text-align: center;
+        }
+        
+        .lobby-code {
+            font-size: 48px;
+            font-weight: 900;
+            color: var(--primary);
+            letter-spacing: 8px;
+            margin: 16px 0;
+        }
+        
+        .lobby-info {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+            margin-bottom: 32px;
+        }
+        
+        .info-card {
+            background: var(--bg-card);
+            border-radius: var(--radius-md);
+            padding: 20px;
+            text-align: center;
+        }
+        
+        .info-value {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--primary);
+        }
+        
+        .info-label {
+            font-size: 12px;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            margin-top: 4px;
+        }
+        
+        .players-section {
+            background: var(--bg-card);
+            border-radius: var(--radius-xl);
+            padding: 32px;
+            margin-bottom: 32px;
+        }
+        
+        .players-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 16px;
+            margin-top: 24px;
+        }
+        
+        .player-card {
+            background: var(--bg-primary);
+            border-radius: var(--radius-md);
+            padding: 20px;
+            text-align: center;
+            border: 2px solid transparent;
+            transition: all 0.3s ease;
+        }
+        
+        .player-card.host {
+            border-color: var(--primary);
+            background: rgba(29, 185, 84, 0.1);
+        }
+        
+        .player-card.current-user {
+            border-color: var(--secondary);
+            background: rgba(255, 255, 255, 0.05);
+        }
+        
+        .player-name {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+        
+        .player-status {
+            font-size: 12px;
+            padding: 4px 12px;
+            border-radius: 20px;
+            background: var(--bg-secondary);
+            color: var(--text-secondary);
+        }
+        
+        .empty-slot {
+            background: var(--bg-secondary);
+            border: 2px dashed var(--text-muted);
+            border-radius: var(--radius-md);
+            padding: 20px;
+            text-align: center;
+            color: var(--text-muted);
+            font-style: italic;
+        }
+        
+        .lobby-actions {
+            display: flex;
+            gap: 16px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+        
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 16px;
+            background: rgba(29, 185, 84, 0.1);
+            border-radius: 20px;
+            color: var(--primary);
+            font-size: 14px;
+            font-weight: 600;
+        }
+        
+        .waiting-badge {
+            background: rgba(255, 193, 7, 0.1);
+            color: #ffc107;
+        }
+        
+        @media (max-width: 768px) {
+            .lobby-code {
+                font-size: 32px;
+                letter-spacing: 4px;
+            }
+            
+            .players-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .lobby-actions {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="container">
+            <nav class="nav">
+                <a href="/" class="logo" style="display: flex; align-items: center; gap: 16px;">
+                    <img src="/static/image.png" alt="ArmoniK" style="height: 60px; width: auto;">
+                    <span style="background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; font-size: 32px;">ArmoniK</span>
+                </a>
+                <div style="display: flex; align-items: center; gap: 12px;">
+                    <span class="status-badge {{if eq .Lobby.Status "waiting"}}waiting-badge{{end}}">
+                        {{if eq .Lobby.Status "waiting"}}⏳ En attente{{else}}🎮 En jeu{{end}}
+                    </span>
+                </div>
+            </nav>
+        </div>
+    </header>
+
+    <div class="lobby-container">
+        <!-- En-tête du lobby -->
+        <div class="lobby-header">
+            <h1>🎵 Lobby de Blind Test</h1>
+            <div class="lobby-code">{{.Lobby.Code}}</div>
+            <p style="color: var(--text-secondary); margin: 0;">
+                Partagez ce code avec vos amis pour qu'ils rejoignent la partie !
+            </p>
+        </div>
+
+        <!-- Informations du lobby -->
+        <div class="lobby-info">
+            <div class="info-card">
+                <div class="info-value">{{len .Lobby.Players}}/{{.Lobby.MaxPlayers}}</div>
+                <div class="info-label">Joueurs</div>
+            </div>
+            <div class="info-card">
+                <div class="info-value">{{.Lobby.Category}}</div>
+                <div class="info-label">Catégorie</div>
+            </div>
+            <div class="info-card">
+                <div class="info-value">👑 {{.Lobby.Host}}</div>
+                <div class="info-label">Hôte</div>
+            </div>
+        </div>
+
+        <!-- Liste des joueurs -->
+        <div class="players-section">
+            <h3 style="margin: 0 0 24px 0; text-align: center;">Joueurs connectés</h3>
+            
+            <div class="players-grid">
+                {{range .Lobby.Players}}
+                <div class="player-card {{if eq .Username $.Lobby.Host}}host{{end}} {{if eq .Username $.Username}}current-user{{end}}">
+                    <div class="player-name">
+                        {{if eq .Username $.Lobby.Host}}👑{{end}} {{.Username}}
+                        {{if eq .Username $.Username}} (Vous){{end}}
+                    </div>
+                    <div class="player-status">
+                        {{if .Ready}}✅ Prêt{{else}}⏳ En attente{{end}}
+                    </div>
+                </div>
+                {{end}}
+                
+                <!-- Emplacements vides -->
+                {{if lt (len .Lobby.Players) .Lobby.MaxPlayers}}
+                    {{$remaining := sub .Lobby.MaxPlayers (len .Lobby.Players)}}
+                    {{if ge $remaining 1}}<div class="empty-slot"><div>Emplacement libre</div></div>{{end}}
+                    {{if ge $remaining 2}}<div class="empty-slot"><div>Emplacement libre</div></div>{{end}}
+                    {{if ge $remaining 3}}<div class="empty-slot"><div>Emplacement libre</div></div>{{end}}
+                    {{if ge $remaining 4}}<div class="empty-slot"><div>Emplacement libre</div></div>{{end}}
+                    {{if ge $remaining 5}}<div class="empty-slot"><div>Emplacement libre</div></div>{{end}}
+                    {{if ge $remaining 6}}<div class="empty-slot"><div>Emplacement libre</div></div>{{end}}
+                    {{if ge $remaining 7}}<div class="empty-slot"><div>Emplacement libre</div></div>{{end}}
+                {{end}}
+            </div>
+        </div>
+
+        <!-- Actions du lobby -->
+        <div class="lobby-actions">
+            {{if .IsHost}}
+            <button class="btn btn-primary" onclick="startGame()" 
+                    {{if lt (len .Lobby.Players) 2}}disabled{{end}}>
+                🚀 Lancer la partie
+                {{if lt (len .Lobby.Players) 2}}(Min. 2 joueurs){{end}}
+            </button>
+            {{else}}
+            <button class="btn btn-secondary" onclick="toggleReady()">
+                ✅ Je suis prêt !
+            </button>
+            {{end}}
+            
+            <form method="POST" action="/api/lobby/leave" style="display: inline;">
+                <input type="hidden" name="lobby_code" value="{{.Lobby.Code}}">
+                <button type="submit" class="btn btn-outline" onclick="return confirm('Êtes-vous sûr de vouloir quitter le lobby ?')">
+                    🚪 Quitter le lobby
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <p>© 2025 ArmoniK - Lobby {{.Lobby.Code}} • Créé le {{.Lobby.CreatedAt.Format "15:04"}}</p>
+        </div>
+    </footer>
+
+    <script>
+        function startGame() {
+            if (confirm('Lancer la partie maintenant ?')) {
+                alert('🚧 Fonctionnalité en cours de développement - Le jeu multijoueur sera bientôt disponible !');
+            }
+        }
+        
+        function toggleReady() {
+            alert('🚧 Fonctionnalité en cours de développement');
+        }
+        
+        // Auto-refresh des informations du lobby toutes les 5 secondes
+        setInterval(function() {
+            // Rafraîchir la page pour voir les nouveaux joueurs
+            location.reload();
+        }, 5000);
+    </script>
+</body>
+</html>
