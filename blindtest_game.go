@@ -21,6 +21,9 @@ type GameSession struct {
 	Timer          *time.Ticker
 	mu             sync.Mutex
 	AnswerRevealed bool
+	// Nouveaux paramètres configurables
+	TimePerRound int // Temps en secondes par manche
+	MaxRounds    int // Nombre de manches
 }
 
 type WSMessage struct {
@@ -66,12 +69,12 @@ func (gs *GameSession) StartRound() {
 	gs.mu.Lock()
 	defer gs.mu.Unlock()
 
-	if gs.CurrentTrack >= len(gs.Tracks) {
+	if gs.CurrentTrack >= gs.MaxRounds || gs.CurrentTrack >= len(gs.Tracks) {
 		gs.EndGame()
 		return
 	}
 
-	gs.TimeLeft = 30
+	gs.TimeLeft = gs.TimePerRound
 	gs.AnswerRevealed = false
 
 	// Envoyer l'état initial du round
@@ -118,13 +121,13 @@ func (gs *GameSession) HandleAnswer(answer string) {
 
 	track := gs.Tracks[gs.CurrentTrack]
 
-	// Normaliser la réponse
+	// Normaliser la réponse - On devine maintenant le TITRE
 	normalizedAnswer := normalizeString(answer)
-	normalizedArtist := normalizeString(track.Artist)
+	normalizedTitle := normalizeString(track.Title)
 
-	isCorrect := normalizedAnswer == normalizedArtist ||
-		contains(normalizedArtist, normalizedAnswer) ||
-		contains(normalizedAnswer, normalizedArtist)
+	isCorrect := normalizedAnswer == normalizedTitle ||
+		contains(normalizedTitle, normalizedAnswer) ||
+		contains(normalizedAnswer, normalizedTitle)
 
 	gs.AnswerRevealed = true
 	if gs.Timer != nil {
@@ -135,12 +138,12 @@ func (gs *GameSession) HandleAnswer(answer string) {
 	var messageType string
 
 	if isCorrect {
-		points := calculatePoints(gs.TimeLeft)
+		points := calculatePoints(gs.TimeLeft, gs.TimePerRound)
 		gs.Score += points
-		message = "Bravo ! C'est bien " + track.Artist
+		message = "Bravo ! C'était bien " + track.Title + " par " + track.Artist
 		messageType = "success"
 	} else {
-		message = "Raté ! C'était " + track.Artist
+		message = "Raté ! C'était " + track.Title + " par " + track.Artist
 		messageType = "error"
 	}
 
@@ -168,7 +171,7 @@ func (gs *GameSession) HandleTimeout() {
 	gs.AnswerRevealed = true
 	track := gs.Tracks[gs.CurrentTrack]
 
-	message := "Temps écoulé ! C'était " + track.Artist
+	message := "Temps écoulé ! C'était " + track.Title + " par " + track.Artist
 	gs.sendGameState(true, message, "error")
 
 	// Passer au morceau suivant après 3 secondes
@@ -195,7 +198,7 @@ func (gs *GameSession) HandleSkip() {
 	}
 
 	track := gs.Tracks[gs.CurrentTrack]
-	message := "Passé ! C'était " + track.Artist
+	message := "Passé ! C'était " + track.Title + " par " + track.Artist
 	gs.sendGameState(true, message, "error")
 
 	// Passer au morceau suivant après 3 secondes
@@ -218,7 +221,7 @@ func (gs *GameSession) EndGame() {
 		GameOver:     true,
 		Score:        gs.Score,
 		CurrentTrack: gs.CurrentTrack,
-		TotalTracks:  len(gs.Tracks),
+		TotalTracks:  gs.MaxRounds,
 	}
 
 	msg := WSMessage{
@@ -234,7 +237,7 @@ func (gs *GameSession) sendGameState(revealCover bool, message, messageType stri
 
 	state := GameState{
 		CurrentTrack: gs.CurrentTrack + 1,
-		TotalTracks:  len(gs.Tracks),
+		TotalTracks:  gs.MaxRounds,
 		Score:        gs.Score,
 		TimeLeft:     gs.TimeLeft,
 		AlbumCover:   track.AlbumCover,
@@ -273,10 +276,11 @@ func (gs *GameSession) sendTimerUpdate() {
 	}
 }
 
-func calculatePoints(timeLeft int) int {
-	// Base 10 points + bonus basé sur le temps restant
+func calculatePoints(timeLeft int, totalTime int) int {
+	// Points en fonction de la rapidité de réponse
+	// Plus on répond vite, plus on gagne de points
 	basePoints := 10
-	timeBonus := int(float64(timeLeft) / 30.0 * 90) // Max 90 points bonus
+	timeBonus := int(float64(timeLeft) / float64(totalTime) * 90) // Max 90 points bonus
 	return basePoints + timeBonus
 }
 

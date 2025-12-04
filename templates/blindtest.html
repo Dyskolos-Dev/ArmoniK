@@ -194,6 +194,28 @@
         <div id="category-screen">
             <h1 style="text-align: center; margin-bottom: 16px;">🎵 Choisissez une catégorie</h1>
             <div id="category-grid" class="category-grid"></div>
+            
+            <!-- Configuration -->
+            <div style="max-width: 600px; margin: 32px auto; background: var(--bg-card); border-radius: var(--radius-lg); padding: 32px;">
+                <h3 style="margin-bottom: 24px; text-align: center;">⚙️ Configuration de la partie</h3>
+                
+                <div style="margin-bottom: 24px;">
+                    <label style="display: block; margin-bottom: 8px; font-weight: 600;">
+                        Temps par manche : <span id="time-display">30</span> secondes
+                    </label>
+                    <input type="range" id="time-slider" min="10" max="30" value="30" step="5" 
+                           style="width: 100%; accent-color: var(--primary);">
+                </div>
+                
+                <div style="margin-bottom: 24px;">
+                    <label style="display: block; margin-bottom: 8px; font-weight: 600;">
+                        Nombre de manches : <span id="rounds-display">10</span>
+                    </label>
+                    <input type="range" id="rounds-slider" min="5" max="20" value="10" step="1" 
+                           style="width: 100%; accent-color: var(--primary);">
+                </div>
+            </div>
+            
             <div style="text-align: center; margin-top: 32px;">
                 <button id="start-btn" class="btn btn-primary" disabled>Commencer</button>
             </div>
@@ -230,7 +252,7 @@
                         type="text" 
                         id="answer-input" 
                         class="answer-input" 
-                        placeholder="Qui est l'artiste ?" 
+                        placeholder="Quel est le titre ?" 
                         autocomplete="off"
                     >
                     <div class="btn-group">
@@ -369,9 +391,26 @@
                 });
             });
 
+        // Configuration sliders
+        document.getElementById('time-slider').oninput = function() {
+            document.getElementById('time-display').textContent = this.value;
+        };
+        
+        document.getElementById('rounds-slider').oninput = function() {
+            document.getElementById('rounds-display').textContent = this.value;
+        };
+
         // Start game button
         document.getElementById('start-btn').onclick = function() {
             if (!selectedCategory) return;
+            
+            const timePerRound = parseInt(document.getElementById('time-slider').value);
+            const maxRounds = parseInt(document.getElementById('rounds-slider').value);
+            
+            // Mettre à jour les valeurs affichées avant de démarrer
+            document.getElementById('timer').textContent = timePerRound;
+            document.getElementById('round').textContent = '0/' + maxRounds;
+            
             connectWS();
             document.getElementById('category-screen').classList.add('hidden');
             document.getElementById('game-screen').classList.remove('hidden');
@@ -380,7 +419,11 @@
             setTimeout(() => {
                 ws.send(JSON.stringify({
                     type: 'start_game',
-                    payload: { category: selectedCategory }
+                    payload: { 
+                        category: selectedCategory,
+                        time_per_round: timePerRound,
+                        max_rounds: maxRounds
+                    }
                 }));
             }, 100);
         };

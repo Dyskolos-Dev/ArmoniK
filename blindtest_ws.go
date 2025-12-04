@@ -62,13 +62,26 @@ func handleStartGame(conn *websocket.Conn, sessionID string, payload interface{}
 		return
 	}
 
+	// Récupérer les paramètres de configuration
 	category, _ := data["category"].(string)
 	if category == "" {
 		category = "rap-fr"
 	}
 
+	// Temps par manche (défaut: 30 secondes)
+	timePerRound := 30
+	if t, ok := data["time_per_round"].(float64); ok && t > 0 {
+		timePerRound = int(t)
+	}
+
+	// Nombre de manches (défaut: 10)
+	maxRounds := 10
+	if m, ok := data["max_rounds"].(float64); ok && m > 0 {
+		maxRounds = int(m)
+	}
+
 	// Charger les morceaux pour cette catégorie
-	tracks, err := loadTracksForCategory(category)
+	tracks, err := loadTracksForCategory(category, maxRounds)
 	if err != nil || len(tracks) == 0 {
 		log.Printf("Error loading tracks: %v", err)
 		conn.WriteJSON(WSMessage{
@@ -82,10 +95,12 @@ func handleStartGame(conn *websocket.Conn, sessionID string, payload interface{}
 
 	// Créer la session de jeu
 	session := &GameSession{
-		ID:       sessionID,
-		Tracks:   tracks,
-		Category: category,
-		Conn:     conn,
+		ID:           sessionID,
+		Tracks:       tracks,
+		Category:     category,
+		Conn:         conn,
+		TimePerRound: timePerRound,
+		MaxRounds:    maxRounds,
 	}
 
 	sessionMutex.Lock()
@@ -137,7 +152,7 @@ func handleRestart(sessionID string) {
 	sessionMutex.Unlock()
 }
 
-func loadTracksForCategory(category string) ([]Track, error) {
+func loadTracksForCategory(category string, maxTracks int) ([]Track, error) {
 	// Charger les catégories si nécessaire
 	if len(categories) == 0 {
 		if err := loadCategories(); err != nil {
@@ -165,53 +180,29 @@ func loadTracksForCategory(category string) ([]Track, error) {
 	// ... (même logique que GetBlindTestTracksHandler)
 	// Pour simplifier, on peut appeler une fonction commune
 
-	return getTracksForArtists(selectedCategory, artists, category)
+	return getTracksForArtists(selectedCategory, artists, category, maxTracks)
 }
 
-func getTracksForArtists(selectedCategory *Category, artists []string, categoryID string) ([]Track, error) {
-	// Initialiser le map des morceaux utilisés pour cette catégorie si nécessaire
-	if usedTracksByCategory[categoryID] == nil {
-		usedTracksByCategory[categoryID] = make(map[string]bool)
-	}
-	usedTracks := usedTracksByCategory[categoryID]
-
+func getTracksForArtists(selectedCategory *Category, artists []string, categoryID string, maxTracks int) ([]Track, error) {
 	// Mélanger la liste des artistes
 	shuffleArtists(artists)
 
 	var tracks []Track
-	usedArtists := make(map[string]bool)
 
 	for _, artist := range artists {
-		if len(tracks) >= 10 {
+		if len(tracks) >= maxTracks {
 			break
 		}
 
-		if usedArtists[artist] {
+		// Chercher les chansons de cet artiste
+		found, err := searchSpotifyTracks(artist)
+		if err != nil || len(found) == 0 {
 			continue
 		}
 
-		// Vérifier s'il y a un morceau spécial pour cet artiste
-		if specialTrack, exists := selectedCategory.SpecialTracks[artist]; exists {
-			if track := searchSpecificTrack(artist, specialTrack); track != nil {
-				trackKey := track.Artist + "|" + track.Title
-				if !usedTracks[trackKey] {
-					tracks = append(tracks, *track)
-					usedArtists[artist] = true
-					usedTracks[trackKey] = true
-				}
-			}
-			continue
-		}
-
-		if found, _ := searchSpotifyTracks(artist); len(found) > 0 {
-			randomTrack := found[rand.Intn(len(found))]
-			trackKey := randomTrack.Artist + "|" + randomTrack.Title
-			if !usedTracks[trackKey] {
-				tracks = append(tracks, randomTrack)
-				usedArtists[artist] = true
-				usedTracks[trackKey] = true
-			}
-		}
+		// Prendre une chanson aléatoire
+		randomTrack := found[rand.Intn(len(found))]
+		tracks = append(tracks, randomTrack)
 	}
 
 	shuffleTracks(tracks)
