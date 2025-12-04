@@ -13,9 +13,8 @@ import (
 
 var DB *sql.DB
 
-// Sessions simples en mémoire (username -> sessionID)
 var sessions = make(map[string]string)
-var sessionUsers = make(map[string]string) // sessionID -> username
+var sessionUsers = make(map[string]string)
 
 type User struct {
 	Email    string
@@ -98,7 +97,6 @@ func RegisterHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// Créer une session automatiquement après l'inscription
 	sessionID := generateSessionID()
 	sessions[user.Username] = sessionID
 	sessionUsers[sessionID] = user.Username
@@ -139,17 +137,15 @@ func LoginHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// Créer une session
 	sessionID := generateSessionID()
 	sessions[username] = sessionID
 	sessionUsers[sessionID] = username
 
-	// Créer le cookie
 	http.SetCookie(w, &http.Cookie{
 		Name:     "session_id",
 		Value:    sessionID,
 		Path:     "/",
-		MaxAge:   3600 * 24, // 24 heures
+		MaxAge:   3600 * 24,
 		HttpOnly: true,
 	})
 
@@ -166,7 +162,6 @@ func generateSessionID() string {
 }
 
 func Home(w http.ResponseWriter, r *http.Request) {
-	// Récupérer la session
 	data := PageData{
 		IsLoggedIn: false,
 	}
@@ -190,14 +185,12 @@ func Home(w http.ResponseWriter, r *http.Request) {
 func Logout(w http.ResponseWriter, r *http.Request) {
 	cookie, err := r.Cookie("session_id")
 	if err == nil {
-		// Supprimer la session
 		if username, exists := sessionUsers[cookie.Value]; exists {
 			delete(sessions, username)
 			delete(sessionUsers, cookie.Value)
 		}
 	}
 
-	// Supprimer le cookie
 	http.SetCookie(w, &http.Cookie{
 		Name:   "session_id",
 		Value:  "",
@@ -264,7 +257,6 @@ func main() {
 	http.HandleFunc("/joinsalle", JoinSalle)
 	http.HandleFunc("/blindtest", BlindTest)
 
-	// API pour le blind test
 	http.HandleFunc("/api/blindtest/categories", GetCategoriesHandler)
 	http.HandleFunc("/api/blindtest/tracks", GetBlindTestTracksHandler)
 	http.HandleFunc("/ws/blindtest", BlindTestWSHandler)

@@ -22,9 +22,8 @@ type GameSession struct {
 	Timer          *time.Ticker
 	mu             sync.Mutex
 	AnswerRevealed bool
-	// Nouveaux paramètres configurables
-	TimePerRound int // Temps en secondes par manche
-	MaxRounds    int // Nombre de manches
+	TimePerRound   int
+	MaxRounds      int
 }
 
 type WSMessage struct {
@@ -78,10 +77,8 @@ func (gs *GameSession) StartRound() {
 	gs.TimeLeft = gs.TimePerRound
 	gs.AnswerRevealed = false
 
-	// Envoyer l'état initial du round
 	gs.sendGameState(false, "", "")
 
-	// Démarrer le timer
 	if gs.Timer != nil {
 		gs.Timer.Stop()
 	}
@@ -105,7 +102,6 @@ func (gs *GameSession) StartRound() {
 				return
 			}
 
-			// Envoyer update du timer
 			gs.sendTimerUpdate()
 			gs.mu.Unlock()
 		}
@@ -122,17 +118,14 @@ func (gs *GameSession) HandleAnswer(answer string) {
 
 	track := gs.Tracks[gs.CurrentTrack]
 
-	// Normaliser la réponse
 	normalizedAnswer := normalizeString(answer)
 	normalizedTitle := normalizeString(track.Title)
 	normalizedArtist := normalizeString(track.Artist)
 
-	// Vérifier le titre
 	titleCorrect := normalizedAnswer == normalizedTitle ||
 		contains(normalizedTitle, normalizedAnswer) ||
 		contains(normalizedAnswer, normalizedTitle)
 
-	// Vérifier l'artiste
 	artistCorrect := normalizedAnswer == normalizedArtist ||
 		contains(normalizedArtist, normalizedAnswer) ||
 		contains(normalizedAnswer, normalizedArtist)
@@ -147,32 +140,26 @@ func (gs *GameSession) HandleAnswer(answer string) {
 	points := 0
 
 	if titleCorrect && artistCorrect {
-		// Les deux corrects : bonus maximum !
 		points = calculatePoints(gs.TimeLeft, gs.TimePerRound, "both")
 		message = "🔥 PARFAIT ! Titre ET artiste corrects ! +" + fmt.Sprint(points) + " points"
 		messageType = "success"
 	} else if titleCorrect {
-		// Seulement le titre
 		points = calculatePoints(gs.TimeLeft, gs.TimePerRound, "title")
 		message = "✓ Bon titre ! C'était " + track.Title + " par " + track.Artist + " (+" + fmt.Sprint(points) + " points)"
 		messageType = "success"
 	} else if artistCorrect {
-		// Seulement l'artiste
 		points = calculatePoints(gs.TimeLeft, gs.TimePerRound, "artist")
 		message = "✓ Bon artiste ! C'était " + track.Title + " par " + track.Artist + " (+" + fmt.Sprint(points) + " points)"
 		messageType = "success"
 	} else {
-		// Aucun correct
 		message = "✗ Raté ! C'était " + track.Title + " par " + track.Artist
 		messageType = "error"
 	}
 
 	gs.Score += points
 
-	// Envoyer la réponse avec reveal de la pochette
 	gs.sendGameState(true, message, messageType)
 
-	// Passer au morceau suivant après 3 secondes
 	go func() {
 		time.Sleep(3 * time.Second)
 		gs.mu.Lock()
@@ -196,7 +183,6 @@ func (gs *GameSession) HandleTimeout() {
 	message := "Temps écoulé ! C'était " + track.Title + " par " + track.Artist
 	gs.sendGameState(true, message, "error")
 
-	// Passer au morceau suivant après 3 secondes
 	go func() {
 		time.Sleep(3 * time.Second)
 		gs.mu.Lock()
@@ -223,7 +209,6 @@ func (gs *GameSession) HandleSkip() {
 	message := "Passé ! C'était " + track.Title + " par " + track.Artist
 	gs.sendGameState(true, message, "error")
 
-	// Passer au morceau suivant après 3 secondes
 	go func() {
 		time.Sleep(3 * time.Second)
 		gs.mu.Lock()
@@ -299,19 +284,14 @@ func (gs *GameSession) sendTimerUpdate() {
 }
 
 func calculatePoints(timeLeft int, totalTime int, answerType string) int {
-	// Calculer le bonus de temps (0-90 points selon rapidité)
 	timeBonus := int(float64(timeLeft) / float64(totalTime) * 90)
 
-	// Points selon le type de réponse
 	switch answerType {
 	case "both":
-		// Titre ET artiste : 50 points de base + bonus temps
 		return 50 + timeBonus
 	case "title":
-		// Seulement titre : 30 points de base + bonus temps
 		return 30 + timeBonus
 	case "artist":
-		// Seulement artiste : 20 points de base + bonus temps
 		return 20 + timeBonus
 	default:
 		return 0
@@ -321,7 +301,6 @@ func calculatePoints(timeLeft int, totalTime int, answerType string) int {
 func normalizeString(s string) string {
 	s = strings.ToLower(s)
 	s = strings.TrimSpace(s)
-	// Retirer les accents et caractères spéciaux
 	s = strings.Map(func(r rune) rune {
 		if (r >= 'a' && r <= 'z') || (r >= '0' && r <= '9') {
 			return r
