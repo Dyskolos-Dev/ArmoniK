@@ -191,6 +191,34 @@
         "Wallace Cleaver"
       ],
       "special_tracks": {}
+    },
+    {
+      "id": "Metal",
+      "name": "Métal international",
+      "description": "Le meilleur du métal",
+      "artists": [
+        "Three Days Grace",
+        "Rammstein",
+        "Five Finger Death Punch",
+        "Ice Nine Kills",
+        "Sabaton",
+        "Linkin Park",
+        "Skillet",
+        "Falling In Reverse",
+        "PowerWolf",
+        "Starset",
+        "Cath Your Breath",
+        "Bad Omens",
+        "Point North",
+        "Eletric Callboy",
+        "Motionless In White",
+        "Scorpions",
+        "Papa Roach",
+        "Avenged Sevenfold",
+        "Shaka Ponk",
+        "Nirvana"
+      ],
+      "special_tracks": {}
     }
   ]
 }
