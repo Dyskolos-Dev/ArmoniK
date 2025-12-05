@@ -91,7 +91,6 @@ func handleStartGame(conn *websocket.Conn, sessionID string, payload interface{}
 	session := &GameSession{
 		ID:           sessionID,
 		Tracks:       tracks,
-		Category:     category,
 		Conn:         conn,
 		TimePerRound: timePerRound,
 		MaxRounds:    maxRounds,
@@ -167,12 +166,11 @@ func loadTracksForCategory(category string, maxTracks int) ([]Track, error) {
 	artists := make([]string, len(selectedCategory.Artists))
 	copy(artists, selectedCategory.Artists)
 
-
-	return getTracksForArtists(selectedCategory, artists, category, maxTracks)
+	return getTracksForArtists(artists, maxTracks)
 }
 
-func getTracksForArtists(selectedCategory *Category, artists []string, categoryID string, maxTracks int) ([]Track, error) {
-	shuffleArtists(artists)
+func getTracksForArtists(artists []string, maxTracks int) ([]Track, error) {
+	rand.Shuffle(len(artists), func(i, j int) { artists[i], artists[j] = artists[j], artists[i] })
 
 	var tracks []Track
 
@@ -186,18 +184,9 @@ func getTracksForArtists(selectedCategory *Category, artists []string, categoryI
 			continue
 		}
 
-		randomTrack := found[rand.Intn(len(found))]
-		tracks = append(tracks, randomTrack)
+		tracks = append(tracks, found[rand.Intn(len(found))])
 	}
 
-	shuffleTracks(tracks)
-	return tracks, nil
-}
-
-func shuffleArtists(artists []string) {
-	rand.Shuffle(len(artists), func(i, j int) { artists[i], artists[j] = artists[j], artists[i] })
-}
-
-func shuffleTracks(tracks []Track) {
 	rand.Shuffle(len(tracks), func(i, j int) { tracks[i], tracks[j] = tracks[j], tracks[i] })
+	return tracks, nil
 }

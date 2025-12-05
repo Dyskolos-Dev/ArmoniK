@@ -11,19 +11,18 @@ import (
 )
 
 type GameSession struct {
-	ID             string
-	Tracks         []Track
-	CurrentTrack   int
-	Score          int
-	TimeLeft       int
-	IsActive       bool
-	Category       string
-	Conn           *websocket.Conn
-	Timer          *time.Ticker
-	mu             sync.Mutex
-	AnswerRevealed bool
-	TimePerRound   int
-	MaxRounds      int
+	ID           string
+	Tracks       []Track
+	CurrentTrack int
+	Score        int
+	TimeLeft     int
+	IsActive     bool
+	Conn         *websocket.Conn
+	Timer        *time.Ticker
+	mu           sync.Mutex
+	Answered     bool
+	TimePerRound int
+	MaxRounds    int
 }
 
 type WSMessage struct {
@@ -46,10 +45,6 @@ type GameState struct {
 	CorrectTitle  string `json:"correct_title,omitempty"`
 }
 
-type AnswerPayload struct {
-	Answer string `json:"answer"`
-}
-
 var (
 	gameSessions = make(map[string]*GameSession)
 	sessionMutex sync.RWMutex
@@ -70,118 +65,88 @@ func (gs *GameSession) StartRound() {
 	defer gs.mu.Unlock()
 
 	if gs.CurrentTrack >= gs.MaxRounds || gs.CurrentTrack >= len(gs.Tracks) {
-		gs.EndGame()
+		gs.endGame()
 		return
 	}
 
 	gs.TimeLeft = gs.TimePerRound
-	gs.AnswerRevealed = false
-
-	gs.sendGameState(false, "", "")
+	gs.Answered = false
+	gs.sendState(false, "", "")
 
 	if gs.Timer != nil {
 		gs.Timer.Stop()
 	}
 
 	gs.Timer = time.NewTicker(1 * time.Second)
-	go func() {
-		for range gs.Timer.C {
-			gs.mu.Lock()
-			if !gs.IsActive || gs.AnswerRevealed {
-				gs.mu.Unlock()
-				gs.Timer.Stop()
-				return
-			}
+	go gs.runTimer()
+}
 
-			gs.TimeLeft--
-
-			if gs.TimeLeft <= 0 {
-				gs.mu.Unlock()
-				gs.Timer.Stop()
-				gs.HandleTimeout()
-				return
-			}
-
-			gs.sendTimerUpdate()
+func (gs *GameSession) runTimer() {
+	for range gs.Timer.C {
+		gs.mu.Lock()
+		if !gs.IsActive || gs.Answered {
 			gs.mu.Unlock()
+			gs.Timer.Stop()
+			return
 		}
-	}()
+
+		gs.TimeLeft--
+		if gs.TimeLeft <= 0 {
+			gs.mu.Unlock()
+			gs.Timer.Stop()
+			gs.nextRound("Temps écoulé !", "error")
+			return
+		}
+
+		gs.sendMessage("timer_update", map[string]int{"time_left": gs.TimeLeft})
+		gs.mu.Unlock()
+	}
 }
 
 func (gs *GameSession) HandleAnswer(answer string) {
 	gs.mu.Lock()
 	defer gs.mu.Unlock()
 
-	if !gs.IsActive || gs.AnswerRevealed {
+	if !gs.IsActive || gs.Answered {
 		return
 	}
 
-	track := gs.Tracks[gs.CurrentTrack]
-
-	normalizedAnswer := normalizeString(answer)
-	normalizedTitle := normalizeString(track.Title)
-	normalizedArtist := normalizeString(track.Artist)
-
-	titleCorrect := normalizedAnswer == normalizedTitle ||
-		contains(normalizedTitle, normalizedAnswer) ||
-		contains(normalizedAnswer, normalizedTitle)
-
-	artistCorrect := normalizedAnswer == normalizedArtist ||
-		contains(normalizedArtist, normalizedAnswer) ||
-		contains(normalizedAnswer, normalizedArtist)
-
-	gs.AnswerRevealed = true
+	gs.Answered = true
 	if gs.Timer != nil {
 		gs.Timer.Stop()
 	}
 
-	var message string
-	var messageType string
+	track := gs.Tracks[gs.CurrentTrack]
+	answer = normalize(answer)
+	title := normalize(track.Title)
+	artist := normalize(track.Artist)
+
+	titleOK := strings.Contains(title, answer) || strings.Contains(answer, title)
+	artistOK := strings.Contains(artist, answer) || strings.Contains(answer, artist)
+
+	var msg string
+	var msgType string
 	points := 0
 
-	if titleCorrect && artistCorrect {
-		points = calculatePoints(gs.TimeLeft, gs.TimePerRound, "both")
-		message = "🔥 PARFAIT ! Titre ET artiste corrects ! +" + fmt.Sprint(points) + " points"
-		messageType = "success"
-	} else if titleCorrect {
-		points = calculatePoints(gs.TimeLeft, gs.TimePerRound, "title")
-		message = "✓ Bon titre ! C'était " + track.Title + " par " + track.Artist + " (+" + fmt.Sprint(points) + " points)"
-		messageType = "success"
-	} else if artistCorrect {
-		points = calculatePoints(gs.TimeLeft, gs.TimePerRound, "artist")
-		message = "✓ Bon artiste ! C'était " + track.Title + " par " + track.Artist + " (+" + fmt.Sprint(points) + " points)"
-		messageType = "success"
+	if titleOK && artistOK {
+		points = gs.calcPoints("both")
+		msg = fmt.Sprintf("🔥 PARFAIT ! +%d points", points)
+		msgType = "success"
+	} else if titleOK {
+		points = gs.calcPoints("title")
+		msg = fmt.Sprintf("✓ Bon titre ! C'était %s par %s (+%d pts)", track.Title, track.Artist, points)
+		msgType = "success"
+	} else if artistOK {
+		points = gs.calcPoints("artist")
+		msg = fmt.Sprintf("✓ Bon artiste ! C'était %s par %s (+%d pts)", track.Title, track.Artist, points)
+		msgType = "success"
 	} else {
-		message = "✗ Raté ! C'était " + track.Title + " par " + track.Artist
-		messageType = "error"
+		msg = fmt.Sprintf("✗ Raté ! C'était %s par %s", track.Title, track.Artist)
+		msgType = "error"
 	}
 
 	gs.Score += points
-
-	gs.sendGameState(true, message, messageType)
-
-	go func() {
-		time.Sleep(3 * time.Second)
-		gs.mu.Lock()
-		gs.CurrentTrack++
-		gs.mu.Unlock()
-		gs.StartRound()
-	}()
-}
-
-func (gs *GameSession) HandleTimeout() {
-	gs.mu.Lock()
-	defer gs.mu.Unlock()
-
-	if !gs.IsActive || gs.AnswerRevealed {
-		return
-	}
-
-	gs.AnswerRevealed = true
-	track := gs.Tracks[gs.CurrentTrack]
-
-	message := "Temps écoulé ! C'était " + track.Title + " par " + track.Artist
-	gs.sendGameState(true, message, "error")
+	gs.sendState(true, msg, msgType)
 
 	go func() {
 		time.Sleep(3 * time.Second)
@@ -194,54 +159,47 @@ func (gs *GameSession) HandleTimeout() {
 
 func (gs *GameSession) HandleSkip() {
 	gs.mu.Lock()
-	defer gs.mu.Unlock()
-
-	if !gs.IsActive || gs.AnswerRevealed {
+	if !gs.IsActive || gs.Answered {
+		gs.mu.Unlock()
 		return
 	}
-
-	gs.AnswerRevealed = true
+	gs.Answered = true
 	if gs.Timer != nil {
 		gs.Timer.Stop()
 	}
-
-	track := gs.Tracks[gs.CurrentTrack]
-	message := "Passé ! C'était " + track.Title + " par " + track.Artist
-	gs.sendGameState(true, message, "error")
-
-	go func() {
-		time.Sleep(3 * time.Second)
-		gs.mu.Lock()
-		gs.CurrentTrack++
-		gs.mu.Unlock()
-		gs.StartRound()
-	}()
+	gs.mu.Unlock()
+	gs.nextRound("Passé !", "error")
 }
 
-func (gs *GameSession) EndGame() {
+func (gs *GameSession) nextRound(msg, msgType string) {
+	gs.mu.Lock()
+	track := gs.Tracks[gs.CurrentTrack]
+	fullMsg := fmt.Sprintf("%s C'était %s par %s", msg, track.Title, track.Artist)
+	gs.sendState(true, fullMsg, msgType)
+	gs.mu.Unlock()
+
+	time.Sleep(3 * time.Second)
+	gs.mu.Lock()
+	gs.CurrentTrack++
+	gs.mu.Unlock()
+	gs.StartRound()
+}
+
+func (gs *GameSession) endGame() {
 	gs.IsActive = false
 	if gs.Timer != nil {
 		gs.Timer.Stop()
 	}
-
-	state := GameState{
+	gs.sendMessage("game_over", GameState{
 		GameOver:     true,
 		Score:        gs.Score,
 		CurrentTrack: gs.CurrentTrack,
 		TotalTracks:  gs.MaxRounds,
-	}
-
-	msg := WSMessage{
-		Type:    "game_over",
-		Payload: state,
-	}
-
-	gs.Conn.WriteJSON(msg)
+	})
 }
 
-func (gs *GameSession) sendGameState(revealCover bool, message, messageType string) {
+func (gs *GameSession) sendState(reveal bool, msg, msgType string) {
 	track := gs.Tracks[gs.CurrentTrack]
-
 	state := GameState{
 		CurrentTrack: gs.CurrentTrack + 1,
 		TotalTracks:  gs.MaxRounds,
@@ -249,67 +207,35 @@ func (gs *GameSession) sendGameState(revealCover bool, message, messageType stri
 		TimeLeft:     gs.TimeLeft,
 		AlbumCover:   track.AlbumCover,
 		PreviewURL:   track.PreviewURL,
-		RevealCover:  revealCover,
-		GameOver:     false,
-		Message:      message,
-		MessageType:  messageType,
+		RevealCover:  reveal,
+		Message:      msg,
+		MessageType:  msgType,
 	}
-
-	if revealCover {
+	if reveal {
 		state.CorrectArtist = track.Artist
 		state.CorrectTitle = track.Title
 	}
+	gs.sendMessage("game_state", state)
+}
 
-	msg := WSMessage{
-		Type:    "game_state",
-		Payload: state,
-	}
-
-	if err := gs.Conn.WriteJSON(msg); err != nil {
-		log.Printf("Error sending game state: %v", err)
+func (gs *GameSession) sendMessage(msgType string, payload interface{}) {
+	if err := gs.Conn.WriteJSON(WSMessage{Type: msgType, Payload: payload}); err != nil {
+		log.Printf("Error sending %s: %v", msgType, err)
 	}
 }
 
-func (gs *GameSession) sendTimerUpdate() {
-	msg := WSMessage{
-		Type: "timer_update",
-		Payload: map[string]int{
-			"time_left": gs.TimeLeft,
-		},
-	}
-
-	if err := gs.Conn.WriteJSON(msg); err != nil {
-		log.Printf("Error sending timer update: %v", err)
-	}
+func (gs *GameSession) calcPoints(answerType string) int {
+	timeBonus := int(float64(gs.TimeLeft) / float64(gs.TimePerRound) * 90)
+	base := map[string]int{"both": 50, "title": 30, "artist": 20}
+	return base[answerType] + timeBonus
 }
 
-func calculatePoints(timeLeft int, totalTime int, answerType string) int {
-	timeBonus := int(float64(timeLeft) / float64(totalTime) * 90)
-
-	switch answerType {
-	case "both":
-		return 50 + timeBonus
-	case "title":
-		return 30 + timeBonus
-	case "artist":
-		return 20 + timeBonus
-	default:
-		return 0
-	}
-}
-
-func normalizeString(s string) string {
-	s = strings.ToLower(s)
-	s = strings.TrimSpace(s)
-	s = strings.Map(func(r rune) rune {
+func normalize(s string) string {
+	s = strings.ToLower(strings.TrimSpace(s))
+	return strings.Map(func(r rune) rune {
 		if (r >= 'a' && r <= 'z') || (r >= '0' && r <= '9') {
 			return r
 		}
 		return -1
 	}, s)
-	return s
-}
-
-func contains(haystack, needle string) bool {
-	return strings.Contains(haystack, needle)
 }
