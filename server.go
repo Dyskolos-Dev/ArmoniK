@@ -117,7 +117,7 @@ func RegisterHandler(w http.ResponseWriter, r *http.Request) {
 		HttpOnly: true,
 	})
 
-	http.Redirect(w, r, "/", http.StatusSeeOther)
+	http.Redirect(w, r, "/home", http.StatusSeeOther)
 }
 
 func LoginPage(w http.ResponseWriter, r *http.Request) {
@@ -163,7 +163,7 @@ func LoginHandler(w http.ResponseWriter, r *http.Request) {
 		HttpOnly: true,
 	})
 
-	http.Redirect(w, r, "/", http.StatusSeeOther)
+	http.Redirect(w, r, "/home", http.StatusSeeOther)
 }
 
 func generateSessionID() string {
@@ -259,7 +259,7 @@ func main() {
 	fs := http.FileServer(http.Dir("./static"))
 	http.Handle("/static/", http.StripPrefix("/static/", fs))
 
-	http.HandleFunc("/", Home)
+	http.HandleFunc("/", LoginPage)
 	http.HandleFunc("/register", RegisterPage)
 	http.HandleFunc("/register-submit", RegisterHandler)
 	http.HandleFunc("/login", LoginPage)

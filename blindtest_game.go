@@ -55,29 +55,29 @@ var (
 	sessionMutex sync.RWMutex
 )
 
-func (gs *GameSession) StartGame() {
+func StartGame(gs *GameSession) {
 	gs.mu.Lock()
 	gs.IsActive = true
 	gs.CurrentTrack = 0
 	gs.Score = 0
 	gs.mu.Unlock()
 
-	gs.StartRound()
+	StartRound(gs)
 }
 
-func (gs *GameSession) StartRound() {
+func StartRound(gs *GameSession) {
 	gs.mu.Lock()
 	defer gs.mu.Unlock()
 
 	if gs.CurrentTrack >= gs.MaxRounds || gs.CurrentTrack >= len(gs.Tracks) {
-		gs.EndGame()
+		EndGame(gs)
 		return
 	}
 
 	gs.TimeLeft = gs.TimePerRound
 	gs.AnswerRevealed = false
 
-	gs.sendGameState(false, "", "")
+	sendGameState(gs, false, "", "")
 
 	if gs.Timer != nil {
 		gs.Timer.Stop()
@@ -98,17 +98,17 @@ func (gs *GameSession) StartRound() {
 			if gs.TimeLeft <= 0 {
 				gs.mu.Unlock()
 				gs.Timer.Stop()
-				gs.HandleTimeout()
+				HandleTimeout(gs)
 				return
 			}
 
-			gs.sendTimerUpdate()
+			sendTimerUpdate(gs)
 			gs.mu.Unlock()
 		}
 	}()
 }
 
-func (gs *GameSession) HandleAnswer(answer string) {
+func HandleAnswer(gs *GameSession, answer string) {
 	gs.mu.Lock()
 	defer gs.mu.Unlock()
 
@@ -158,18 +158,18 @@ func (gs *GameSession) HandleAnswer(answer string) {
 
 	gs.Score += points
 
-	gs.sendGameState(true, message, messageType)
+	sendGameState(gs, true, message, messageType)
 
 	go func() {
 		time.Sleep(3 * time.Second)
 		gs.mu.Lock()
 		gs.CurrentTrack++
 		gs.mu.Unlock()
-		gs.StartRound()
+		StartRound(gs)
 	}()
 }
 
-func (gs *GameSession) HandleTimeout() {
+func HandleTimeout(gs *GameSession) {
 	gs.mu.Lock()
 	defer gs.mu.Unlock()
 
@@ -181,18 +181,18 @@ func (gs *GameSession) HandleTimeout() {
 	track := gs.Tracks[gs.CurrentTrack]
 
 	message := "Temps écoulé ! C'était " + track.Title + " par " + track.Artist
-	gs.sendGameState(true, message, "error")
+	sendGameState(gs, true, message, "error")
 
 	go func() {
 		time.Sleep(3 * time.Second)
 		gs.mu.Lock()
 		gs.CurrentTrack++
 		gs.mu.Unlock()
-		gs.StartRound()
+		StartRound(gs)
 	}()
 }
 
-func (gs *GameSession) HandleSkip() {
+func HandleSkip(gs *GameSession) {
 	gs.mu.Lock()
 	defer gs.mu.Unlock()
 
@@ -207,18 +207,18 @@ func (gs *GameSession) HandleSkip() {
 
 	track := gs.Tracks[gs.CurrentTrack]
 	message := "Passé ! C'était " + track.Title + " par " + track.Artist
-	gs.sendGameState(true, message, "error")
+	sendGameState(gs, true, message, "error")
 
 	go func() {
 		time.Sleep(3 * time.Second)
 		gs.mu.Lock()
 		gs.CurrentTrack++
 		gs.mu.Unlock()
-		gs.StartRound()
+		StartRound(gs)
 	}()
 }
 
-func (gs *GameSession) EndGame() {
+func EndGame(gs *GameSession) {
 	gs.IsActive = false
 	if gs.Timer != nil {
 		gs.Timer.Stop()
@@ -239,7 +239,7 @@ func (gs *GameSession) EndGame() {
 	gs.Conn.WriteJSON(msg)
 }
 
-func (gs *GameSession) sendGameState(revealCover bool, message, messageType string) {
+func sendGameState(gs *GameSession, revealCover bool, message, messageType string) {
 	track := gs.Tracks[gs.CurrentTrack]
 
 	state := GameState{
@@ -270,7 +270,7 @@ func (gs *GameSession) sendGameState(revealCover bool, message, messageType stri
 	}
 }
 
-func (gs *GameSession) sendTimerUpdate() {
+func sendTimerUpdate(gs *GameSession) {
 	msg := WSMessage{
 		Type: "timer_update",
 		Payload: map[string]int{
@@ -302,7 +302,7 @@ func normalizeString(s string) string {
 	s = strings.ToLower(s)
 	s = strings.TrimSpace(s)
 	s = strings.Map(func(r rune) rune {
-		if (r >= 'a' && r <= 'z') || (r >= '0' && r <= '9') {
+		if r >= 'a' && r <= 'z' || r >= '0' && r <= '9' {
 			return r
 		}
 		return -1
@@ -310,6 +310,6 @@ func normalizeString(s string) string {
 	return s
 }
 
-func contains(haystack, needle string) bool {
-	return strings.Contains(haystack, needle)
+func contains(s1, s2 string) bool {
+	return strings.Contains(s1, s2)
 }

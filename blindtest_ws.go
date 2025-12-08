@@ -101,7 +101,7 @@ func handleStartGame(conn *websocket.Conn, sessionID string, payload interface{}
 	gameSessions[sessionID] = session
 	sessionMutex.Unlock()
 
-	session.StartGame()
+	StartGame(session)
 }
 
 func handleSubmitAnswer(sessionID string, payload interface{}) {
@@ -119,7 +119,7 @@ func handleSubmitAnswer(sessionID string, payload interface{}) {
 	}
 
 	answer, _ := data["answer"].(string)
-	session.HandleAnswer(answer)
+	HandleAnswer(session, answer)
 }
 
 func handleSkip(sessionID string) {
@@ -131,7 +131,7 @@ func handleSkip(sessionID string) {
 		return
 	}
 
-	session.HandleSkip()
+	HandleSkip(session)
 }
 
 func handleRestart(sessionID string) {
@@ -166,7 +166,6 @@ func loadTracksForCategory(category string, maxTracks int) ([]Track, error) {
 
 	artists := make([]string, len(selectedCategory.Artists))
 	copy(artists, selectedCategory.Artists)
-
 
 	return getTracksForArtists(selectedCategory, artists, category, maxTracks)
 }
