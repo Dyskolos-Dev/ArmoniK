@@ -257,7 +257,6 @@
                     >
                     <div class="btn-group">
                         <button id="submit-btn" class="btn btn-primary">✓ Valider</button>
-                        <button id="skip-btn" class="btn btn-secondary">→ Passer</button>
                     </div>
                 </div>
 
@@ -278,191 +277,92 @@
     </div>
 
     <script>
-        // WebSocket connection - ONLY for communication, NO LOGIC
-        let ws = null;
-        let selectedCategory = null;
+let ws = null;
+let selectedCategory = null;
 
-        // Connect WebSocket
-        function connectWS() {
-            const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
-            ws = new WebSocket(protocol + '//' + window.location.host + '/ws/blindtest');
-
-            ws.onmessage = function(event) {
-                const msg = JSON.parse(event.data);
-                handleMessage(msg);
+// 1. Charger les catégories au démarrage
+fetch('/api/categories')
+    .then(r => r.json())
+    .then(data => {
+        const grid = document.getElementById('category-grid');
+        data.categories.forEach(cat => {
+            const card = document.createElement('div');
+            card.className = 'category-card';
+            card.innerHTML = '<h3>' + cat.name + '</h3>';
+            card.onclick = () => {
+                document.querySelectorAll('.category-card').forEach(c => c.classList.remove('selected'));
+                card.classList.add('selected');
+                selectedCategory = cat.id;
+                document.getElementById('start-btn').disabled = false;
             };
+            grid.appendChild(card);
+        });
+    });
 
-            ws.onerror = function(error) {
-                console.error('WebSocket error:', error);
-            };
-
-            ws.onclose = function() {
-                console.log('WebSocket closed');
-            };
-        }
-
-        // Handle messages from server
-        function handleMessage(msg) {
-            switch(msg.type) {
-                case 'game_state':
-                    updateGameState(msg.payload);
-                    break;
-                case 'timer_update':
-                    updateTimer(msg.payload.time_left);
-                    break;
-                case 'game_over':
-                    showGameOver(msg.payload);
-                    break;
-                case 'error':
-                    alert(msg.payload.message);
-                    break;
-            }
-        }
-
-        // Update game state (no logic, just UI updates)
-        function updateGameState(state) {
-            document.getElementById('score').textContent = state.score;
-            document.getElementById('round').textContent = state.current_track + '/' + state.total_tracks;
-            document.getElementById('timer').textContent = state.time_left;
-
-            const cover = document.getElementById('album-cover');
-            cover.src = state.album_cover || '/static/image.png';
-            
-            if (state.reveal_cover) {
-                cover.classList.add('revealed');
-            } else {
-                cover.classList.remove('revealed');
-            }
-
-            const audio = document.getElementById('audio-player');
-            const source = document.getElementById('audio-source');
-            source.src = state.preview_url;
-            audio.load();
-            audio.play();
-
-            const messageEl = document.getElementById('message');
-            if (state.message) {
-                messageEl.textContent = state.message;
-                messageEl.className = 'message show ' + state.message_type;
-            } else {
-                messageEl.className = 'message';
-            }
-
-            document.getElementById('answer-input').value = '';
-            document.getElementById('answer-input').focus();
-        }
-
-        // Update timer (animation only)
-        function updateTimer(timeLeft) {
-            const timerEl = document.getElementById('timer');
-            timerEl.textContent = timeLeft;
-            
-            if (timeLeft <= 10) {
-                timerEl.classList.add('warning');
-            } else {
-                timerEl.classList.remove('warning');
-            }
-        }
-
-        // Show game over screen
-        function showGameOver(state) {
+// 2. Connecter WebSocket
+function connectWS() {
+    ws = new WebSocket('ws://' + window.location.host + '/ws/blindtest');
+    ws.onmessage = (e) => {
+        const msg = JSON.parse(e.data);
+        
+        if (msg.type === 'game_state') {
+            document.getElementById('score').textContent = msg.payload.score;
+            document.getElementById('round').textContent = msg.payload.current_track + '/' + msg.payload.total_tracks;
+            document.getElementById('timer').textContent = msg.payload.time_left;
+            document.getElementById('album-cover').src = msg.payload.album_cover;
+            document.getElementById('audio-source').src = msg.payload.preview_url;
+            document.getElementById('audio-player').load();
+            document.getElementById('audio-player').play();
+        } else if (msg.type === 'timer_update') {
+            document.getElementById('timer').textContent = msg.payload.time_left;
+        } else if (msg.type === 'game_over') {
             document.getElementById('game-screen').classList.add('hidden');
             document.getElementById('gameover-screen').classList.remove('hidden');
-            document.getElementById('final-score').textContent = state.score;
-            document.getElementById('rounds-completed').textContent = state.current_track;
+            document.getElementById('final-score').textContent = msg.payload.score;
         }
+    };
+}
 
-        // Load categories
-        fetch('/api/blindtest/categories')
-            .then(r => r.json())
-            .then(categories => {
-                const grid = document.getElementById('category-grid');
-                categories.forEach(cat => {
-                    const card = document.createElement('div');
-                    card.className = 'category-card';
-                    card.innerHTML = '<h3>' + cat.name + '</h3><p style="font-size: 14px; color: var(--text-secondary); margin-top: 8px;">' + cat.description + '</p>';
-                    card.onclick = function() {
-                        document.querySelectorAll('.category-card').forEach(c => c.classList.remove('selected'));
-                        card.classList.add('selected');
-                        selectedCategory = cat.id;
-                        document.getElementById('start-btn').disabled = false;
-                    };
-                    grid.appendChild(card);
-                });
-            });
-
-        // Configuration sliders
-        document.getElementById('time-slider').oninput = function() {
-            document.getElementById('time-display').textContent = this.value;
-        };
-        
-        document.getElementById('rounds-slider').oninput = function() {
-            document.getElementById('rounds-display').textContent = this.value;
-        };
-
-        // Start game button
-        document.getElementById('start-btn').onclick = function() {
-            if (!selectedCategory) return;
-            
-            const timePerRound = parseInt(document.getElementById('time-slider').value);
-            const maxRounds = parseInt(document.getElementById('rounds-slider').value);
-            
-            // Mettre à jour les valeurs affichées avant de démarrer
-            document.getElementById('timer').textContent = timePerRound;
-            document.getElementById('round').textContent = '0/' + maxRounds;
-            
-            connectWS();
-            document.getElementById('category-screen').classList.add('hidden');
-            document.getElementById('game-screen').classList.remove('hidden');
-            
-            // Wait for connection then start
-            setTimeout(() => {
-                ws.send(JSON.stringify({
-                    type: 'start_game',
-                    payload: { 
-                        category: selectedCategory,
-                        time_per_round: timePerRound,
-                        max_rounds: maxRounds
-                    }
-                }));
-            }, 100);
-        };
-
-        // Submit answer button
-        document.getElementById('submit-btn').onclick = function() {
-            const answer = document.getElementById('answer-input').value.trim();
-            if (!answer) return;
-            
-            ws.send(JSON.stringify({
-                type: 'submit_answer',
-                payload: { answer: answer }
-            }));
-        };
-
-        // Skip button
-        document.getElementById('skip-btn').onclick = function() {
-            ws.send(JSON.stringify({
-                type: 'skip',
-                payload: {}
-            }));
-        };
-
-        // Restart button
-        document.getElementById('restart-btn').onclick = function() {
-            ws.send(JSON.stringify({
-                type: 'restart',
-                payload: {}
-            }));
-            ws.close();
-            location.reload();
-        };
-
-        // Enter key to submit
-        document.getElementById('answer-input').addEventListener('keypress', function(e) {
-            if (e.key === 'Enter') {
-                document.getElementById('submit-btn').click();
+// 3. Bouton démarrer
+document.getElementById('start-btn').onclick = () => {
+    connectWS();
+    document.getElementById('category-screen').classList.add('hidden');
+    document.getElementById('game-screen').classList.remove('hidden');
+    setTimeout(() => {
+        ws.send(JSON.stringify({
+            type: 'start_game',
+            payload: { 
+                category: selectedCategory,
+                time_per_round: parseInt(document.getElementById('time-slider').value),
+                max_rounds: parseInt(document.getElementById('rounds-slider').value)
             }
-        });
+        }));
+    }, 100);
+};
+
+// 4. Bouton valider
+document.getElementById('submit-btn').onclick = () => {
+    const answer = document.getElementById('answer-input').value.trim();
+    if (answer) {
+        ws.send(JSON.stringify({
+            type: 'submit_answer',
+            payload: { answer: answer }
+        }));
+    }
+};
+
+// 5. Sliders
+document.getElementById('time-slider').oninput = function() {
+    document.getElementById('time-display').textContent = this.value;
+};
+document.getElementById('rounds-slider').oninput = function() {
+    document.getElementById('rounds-display').textContent = this.value;
+};
+
+// 6. Touche Entrée
+document.getElementById('answer-input').addEventListener('keypress', (e) => {
+    if (e.key === 'Enter') document.getElementById('submit-btn').click();
+});
     </script>
 </body>
 </html>

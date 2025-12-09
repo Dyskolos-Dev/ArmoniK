@@ -20,10 +20,9 @@ var (
 )
 
 type Category struct {
-	ID          string   `json:"id"`
-	Name        string   `json:"name"`
-	Description string   `json:"description"`
-	Artists     []string `json:"artists"`
+	ID      string   `json:"id"`
+	Name    string   `json:"name"`
+	Artists []string `json:"artists"`
 }
 
 type Track struct {
@@ -56,7 +55,6 @@ type spotifySearchResponse struct {
 
 type deezerSearchResponse struct {
 	Data []struct {
-		Title   string
 		Preview string
 	}
 }
@@ -88,7 +86,9 @@ func GetCategoriesHandler(w http.ResponseWriter, r *http.Request) {
 	}
 
 	w.Header().Set("Content-Type", "application/json")
-	json.NewEncoder(w).Encode(categories)
+	json.NewEncoder(w).Encode(map[string]interface{}{
+		"categories": categories,
+	})
 }
 
 func getSpotifyToken() (string, error) {
@@ -198,58 +198,38 @@ func findDeezerPreview(title, artist string) string {
 	return ""
 }
 
-func GetBlindTestTracksHandler(w http.ResponseWriter, r *http.Request) {
+func loadTracksForGame(category string, maxTracks int) []Track {
 	if len(categories) == 0 {
-		if err := loadCategories(); err != nil {
-			http.Error(w, "Erreur de chargement des catégories", http.StatusInternalServerError)
-			return
-		}
+		loadCategories()
 	}
 
-	categoryID := r.URL.Query().Get("category")
-	if categoryID == "" {
-		categoryID = "rap-fr"
-	}
-
-	var selectedCategory *Category
-	for i := range categories {
-		if categories[i].ID == categoryID {
-			selectedCategory = &categories[i]
+	var artists []string
+	for _, cat := range categories {
+		if cat.ID == category {
+			artists = cat.Artists
 			break
 		}
 	}
 
-	if selectedCategory == nil {
-		http.Error(w, "Catégorie introuvable", http.StatusNotFound)
-		return
+	if len(artists) == 0 {
+		return []Track{}
 	}
 
-	artists := make([]string, len(selectedCategory.Artists))
-	copy(artists, selectedCategory.Artists)
-	rand.Shuffle(len(artists), func(i, j int) { artists[i], artists[j] = artists[j], artists[i] })
+	rand.Shuffle(len(artists), func(i, j int) {
+		artists[i], artists[j] = artists[j], artists[i]
+	})
 
-	var tracks []Track
+	tracks := []Track{}
 	for _, artist := range artists {
-		if len(tracks) >= 10 {
+		if len(tracks) >= maxTracks {
 			break
 		}
 
-		found, err := searchSpotifyTracks(artist)
-		if err != nil || len(found) == 0 {
-			continue
+		found, _ := searchSpotifyTracks(artist)
+		if len(found) > 0 {
+			tracks = append(tracks, found[rand.Intn(len(found))])
 		}
-
-		randomTrack := found[rand.Intn(len(found))]
-		tracks = append(tracks, randomTrack)
 	}
 
-	if len(tracks) == 0 {
-		http.Error(w, "Aucune chanson trouvée", http.StatusInternalServerError)
-		return
-	}
-
-	rand.Shuffle(len(tracks), func(i, j int) { tracks[i], tracks[j] = tracks[j], tracks[i] })
-
-	w.Header().Set("Content-Type", "application/json")
-	json.NewEncoder(w).Encode(tracks)
+	return tracks
 }
