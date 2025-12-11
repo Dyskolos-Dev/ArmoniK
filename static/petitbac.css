@@ -9,6 +9,7 @@
     background: var(--bg-card);
     border-radius: var(--radius-xl);
     padding: 48px;
+    box-shadow: var(--shadow-xl);
 }
 
 h1 {
@@ -28,6 +29,10 @@ h1 {
     background: var(--bg-tertiary);
     border-radius: var(--radius-lg);
     box-shadow: var(--shadow-glow);
+}
+
+.phase {
+    min-height: 400px;
 }
 
 .category {
@@ -78,4 +83,107 @@ h1 {
     background: var(--primary-hover);
     transform: translateY(-2px);
     box-shadow: var(--shadow-glow);
+}
+
+/* Phase de vote */
+#vote-phase h2 {
+    color: var(--text-primary);
+    text-align: center;
+    margin-bottom: 32px;
+    font-size: 28px;
+}
+
+#vote-container {
+    margin-bottom: 24px;
+}
+
+#vote-container > div {
+    background: var(--bg-tertiary);
+    border-radius: var(--radius-md);
+    padding: 24px;
+    margin-bottom: 16px;
+}
+
+#vote-container h3 {
+    color: var(--primary);
+    font-size: 18px;
+    margin-bottom: 16px;
+    font-weight: 700;
+}
+
+#vote-container label {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 16px;
+    background: var(--bg-secondary);
+    border: 2px solid transparent;
+    border-radius: var(--radius-sm);
+    margin-bottom: 8px;
+    cursor: pointer;
+    transition: var(--transition);
+}
+
+#vote-container label:hover {
+    border-color: var(--primary);
+    background: rgba(29, 185, 84, 0.05);
+}
+
+#vote-container input[type="checkbox"] {
+    width: 20px;
+    height: 20px;
+    cursor: pointer;
+    accent-color: var(--primary);
+}
+
+#vote-container span {
+    color: var(--text-primary);
+    font-size: 16px;
+    flex: 1;
+}
+
+/* Phase de résultats */
+#results-phase h2 {
+    color: var(--text-primary);
+    text-align: center;
+    margin-bottom: 32px;
+    font-size: 28px;
+}
+
+#results-container {
+    text-align: center;
+    padding: 48px 24px;
+}
+
+#results-container h3 {
+    color: var(--primary);
+    font-size: 48px;
+    font-weight: 900;
+    margin-bottom: 24px;
+    text-shadow: 0 0 20px rgba(29, 185, 84, 0.5);
+}
+
+.final-score {
+    background: var(--bg-tertiary);
+    border-radius: var(--radius-lg);
+    padding: 32px;
+    margin-bottom: 24px;
+}
+
+/* Phase d'attente */
+#waiting-phase .letter-display,
+#waiting-players-phase .letter-display {
+    font-size: 24px;
+    font-weight: 600;
+    color: var(--text-secondary);
+    animation: pulse 2s ease-in-out infinite;
+}
+
+@keyframes pulse {
+    0%, 100% {
+        opacity: 1;
+    }
+    50% {
+        opacity: 0.5;
+    }
 }
