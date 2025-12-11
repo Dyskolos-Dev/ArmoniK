@@ -6,32 +6,30 @@
     <title>ArmoniK - Blind Test Musical</title>
     <link rel="icon" type="image/x-icon" href="/static/favicon.ico">
     <link rel="stylesheet" href="/static/style.css">
+    <link rel="stylesheet" href="/static/index.css">
 </head>
 <body>
-    <!-- Header -->
     <header class="header">
         <div class="container">
             <nav class="nav">
-                <a href="/" class="logo" style="display: flex; align-items: center; gap: 16px;">
-                    <img src="/static/image.png" alt="ArmoniK" style="height: 60px; width: auto;">
-                    <span style="background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; font-size: 32px;">ArmoniK</span>
+                <a href="/" class="logo">
+                    <img src="/static/image.png" alt="ArmoniK">
+                    <span>ArmoniK</span>
                 </a>
-                <div style="display: flex; align-items: center; gap: 12px;">
-                    <div style="display: flex; gap: 12px; align-items: center;">
+                <div>
+                    <div>
                         {{if .IsLoggedIn}}
-                        <!-- Utilisateur connecté -->
-                        <a href="/multiplayer" class="btn btn-secondary" style="padding: 10px 20px; font-size: 14px; white-space: nowrap; text-decoration: none;">
+                        <a href="/multiplayer" class="btn btn-secondary">
                             👥 Parties multijoueur
                         </a>
-                        <div style="display: flex; align-items: center; gap: 12px; padding: 8px 16px; background: rgba(29, 185, 84, 0.1); border: 1px solid rgba(29, 185, 84, 0.3); border-radius: 12px;">
-                            <span style="color: var(--primary); font-weight: 600;">👤 {{.Username}}</span>
-                            <a href="/logout" style="color: var(--text-secondary); font-size: 14px; text-decoration: none; padding: 4px 12px; border-radius: 6px; transition: all 0.3s;">
+                        <div class="user-badge">
+                            <span class="username">👤 {{.Username}}</span>
+                            <a href="/logout">
                                 Déconnexion
                             </a>
                         </div>
                         {{else}}
-                        <!-- Utilisateur non connecté -->
-                        <a href="/login" class="btn btn-primary" style="padding: 10px 24px; font-size: 14px; white-space: nowrap; text-decoration: none;">
+                        <a href="/login" class="btn btn-primary">
                             🔐 Connexion / Inscription
                         </a>
                         {{end}}
@@ -41,7 +39,6 @@
         </div>
     </header>
 
-    <!-- Hero Section -->
     <section class="hero">
         <div class="container">
             <h1>
@@ -60,106 +57,101 @@
         </div>
     </section>
 
-    <!-- Games Section -->
     <section id="features" class="container">
         <div class="text-center mb-4">
-            <h2 style="font-size: 48px; font-weight: 800; margin-bottom: 16px;">
+            <h2>
                 Nos <span class="gradient-text">Jeux</span>
             </h2>
-            <p style="font-size: 18px; color: var(--text-secondary); max-width: 600px; margin: 0 auto;">
+            <p>
                 Découvrez nos jeux musicaux pour tester vos connaissances
             </p>
         </div>
 
-        <div class="cards-grid" style="grid-template-columns: repeat(auto-fit, minmax(400px, 1fr)); max-width: 900px; margin: 0 auto;">
-            <!-- Blind Test Card -->
-            <div class="card" style="padding: 48px;">
-                <div class="card-icon" style="width: 80px; height: 80px; font-size: 40px; margin-bottom: 32px;">�</div>
-                <h3 style="font-size: 32px; margin-bottom: 20px;">Blind Test</h3>
-                <p style="font-size: 16px; margin-bottom: 24px; line-height: 1.8;">
+        <div class="cards-grid">
+            <div class="card">
+                <div class="card-icon">🎵</div>
+                <h3>Blind Test</h3>
+                <p>
                     Écoutez des extraits musicaux et devinez l'artiste ! Choisissez parmi 5 catégories 
                     (Rap FR, Rap US, Pop, Old School, Afro) et prouvez vos connaissances musicales.
                 </p>
-                <div style="margin-bottom: 24px;">
-                    <span class="badge badge-success" style="margin: 4px;">✓ Disponible</span>
-                    <span class="badge badge-info" style="margin: 4px;">5 catégories</span>
-                    <span class="badge badge-info" style="margin: 4px;">10 manches</span>
+                <div class="badges">
+                    <span class="badge badge-success">✓ Disponible</span>
+                    <span class="badge badge-info">5 catégories</span>
+                    <span class="badge badge-info">10 manches</span>
                 </div>
-                <a href="/blindtest" class="btn btn-primary" style="width: 100%; margin-top: 16px;">
+                <a href="/blindtest" class="btn btn-primary">
                     🎮 Jouer maintenant
                 </a>
             </div>
 
-            <!-- Petit Bac Card -->
-            <div class="card" style="padding: 48px; opacity: 0.7;">
-                <div class="card-icon" style="width: 80px; height: 80px; font-size: 40px; margin-bottom: 32px; background: linear-gradient(135deg, var(--secondary) 0%, var(--primary-dark) 100%);">📝</div>
-                <h3 style="font-size: 32px; margin-bottom: 20px;">Petit Bac Musical</h3>
-                <p style="font-size: 16px; margin-bottom: 24px; line-height: 1.8;">
+            <div class="card disabled">
+                <div class="card-icon petitbac">📝</div>
+                <h3>Petit Bac Musical</h3>
+                <p>
                     Trouvez des artistes, des titres de chansons ou des albums commençant par une lettre donnée. 
                     Mode solo et multijoueur pour défier vos amis !
                 </p>
-                <div style="margin-bottom: 24px;">
-                    <span class="badge badge-warning" style="background: rgba(245, 158, 11, 0.2); color: var(--accent-warning); margin: 4px;">⏳ Bientôt</span>
-                    <span class="badge badge-info" style="margin: 4px;">Multijoueur</span>
-                    <span class="badge badge-info" style="margin: 4px;">Temps limité</span>
+                <div class="badges">
+                    <span class="badge badge-warning">⏳ Bientôt</span>
+                    <span class="badge badge-info">Multijoueur</span>
+                    <span class="badge badge-info">Temps limité</span>
                 </div>
                 <a href="/petitbac">
-                    <button class="btn btn-outline" style="width: 100%; margin-top: 16px; opacity: 0.5;">
+                    <button class="btn btn-outline">
                     🎮 Jouer maintenant
                     </button>
-                </href>
+                </a>
             </div>
         </div>
     </section>
 
-    <!-- About Section -->
-    <section id="about" class="container" style="padding: 80px 0 120px;">
+    <section id="about" class="container">
         <div class="text-center mb-4">
-            <h2 style="font-size: 48px; font-weight: 800; margin-bottom: 48px;">
+            <h2>
                 À propos d'<span class="gradient-text">ArmoniK</span>
             </h2>
         </div>
 
-        <div style="max-width: 900px; margin: 0 auto;">
-            <p style="font-size: 20px; color: var(--text-secondary); line-height: 2; margin-bottom: 48px; text-align: center;">
+        <div>
+            <p>
                 ArmoniK est une plateforme de jeux musicaux développée avec passion. 
                 Notre mission est de rendre la musique accessible et amusante à travers des jeux interactifs.
             </p>
 
-            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 48px; margin: 60px 0;">
-                <div style="text-align: center;">
-                    <div style="font-size: 64px; margin-bottom: 20px;">🎵</div>
-                    <h4 style="font-size: 24px; font-weight: 700; margin-bottom: 12px; color: var(--primary);">Blind Test</h4>
-                    <p style="font-size: 16px; color: var(--text-secondary); line-height: 1.8;">
+            <div class="about-features">
+                <div class="about-feature blindtest">
+                    <div class="icon">🎵</div>
+                    <h4>Blind Test</h4>
+                    <p>
                         Testez vos connaissances musicales avec notre blind test multi-catégories
                     </p>
                 </div>
 
-                <div style="text-align: center;">
-                    <div style="font-size: 64px; margin-bottom: 20px;">📝</div>
-                    <h4 style="font-size: 24px; font-weight: 700; margin-bottom: 12px; color: var(--secondary);">Petit Bac Musical</h4>
-                    <p style="font-size: 16px; color: var(--text-secondary); line-height: 1.8;">
+                <div class="about-feature petitbac">
+                    <div class="icon">📝</div>
+                    <h4>Petit Bac Musical</h4>
+                    <p>
                         Le jeu du petit bac version musicale arrive bientôt
                     </p>
                 </div>
             </div>
 
-            <div style="margin-top: 60px; padding-top: 48px; border-top: 2px solid rgba(255, 255, 255, 0.1);">
-                <h4 style="font-size: 24px; font-weight: 700; margin-bottom: 24px; text-align: center;">Technologies</h4>
-                <p style="font-size: 18px; color: var(--text-secondary); text-align: center; line-height: 2; max-width: 700px; margin: 0 auto;">
-                    Développé en <strong style="color: var(--primary);">Go</strong> avec les APIs 
-                    <strong style="color: var(--primary);">Spotify</strong> et 
-                    <strong style="color: var(--primary);">Deezer</strong>. 
+            <div class="technologies">
+                <h4>Technologies</h4>
+                <p>
+                    Développé en <strong>Go</strong> avec les APIs 
+                    <strong>Spotify</strong> et 
+                    <strong>Deezer</strong>. 
                     Interface moderne inspirée du design Spotify et de l'identité visuelle Dyskolos.
                 </p>
             </div>
         </div>
     </section>
 
-    <!-- Footer -->
     <footer class="footer">
         <div class="container">
-            <p>© 2025 ArmoniK - Projet réalisé avec ❤️ par <a href="https://dyskolos.fr" target="_blank" style="color: var(--primary); text-decoration: none;">Dyskolos</a>, Malsa, Xeax & Tatoune</p>
+            <p>© 2025 ArmoniK - Projet réalisé avec ❤️ par <a href="https://dyskolos.fr" target="_blank">Dyskolos</a>, Malsa, Xeax & Tatoune</p>
             <ul class="footer-links">
                 <li><a href="https://dyskolos.fr" target="_blank">Dyskolos.fr</a></li>
                 <li><a href="https://github.com" target="_blank">GitHub</a></li>

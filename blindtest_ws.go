@@ -67,9 +67,7 @@ func BlindTestWSHandler(w http.ResponseWriter, r *http.Request) {
 			StartGame(session)
 
 		} else if msg.Type == "submit_answer" {
-			sessionMutex.RLock()
 			session := gameSessions[sessionID]
-			sessionMutex.RUnlock()
 
 			if session != nil {
 				data := msg.Payload.(map[string]interface{})
@@ -79,10 +77,8 @@ func BlindTestWSHandler(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 
-	sessionMutex.Lock()
 	if session := gameSessions[sessionID]; session != nil && session.Timer != nil {
 		session.Timer.Stop()
 	}
 	delete(gameSessions, sessionID)
-	sessionMutex.Unlock()
 }

@@ -1,0 +1,81 @@
+/* Petit Bac - Formulaire de saisie */
+.game-wrapper {
+    max-width: 700px;
+    margin: 40px auto;
+    padding: 24px;
+}
+
+.game-content {
+    background: var(--bg-card);
+    border-radius: var(--radius-xl);
+    padding: 48px;
+}
+
+h1 {
+    text-align: center;
+    color: var(--text-primary);
+    margin-bottom: 10px;
+    font-size: 32px;
+}
+
+.letter-display {
+    text-align: center;
+    font-size: 80px;
+    font-weight: 900;
+    color: var(--primary);
+    margin: 20px 0;
+    padding: 30px;
+    background: var(--bg-tertiary);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-glow);
+}
+
+.category {
+    margin-bottom: 24px;
+}
+
+.category h2 {
+    color: var(--text-secondary);
+    font-size: 14px;
+    font-weight: 600;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+    letter-spacing: 0.5px;
+}
+
+.category input[type="text"] {
+    width: 100%;
+    padding: 16px 24px;
+    font-size: 18px;
+    background: var(--bg-tertiary);
+    border: 2px solid rgba(255, 255, 255, 0.1);
+    border-radius: var(--radius-md);
+    color: var(--text-primary);
+    transition: var(--transition);
+}
+
+.category input[type="text"]:focus {
+    outline: none;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(29, 185, 84, 0.1);
+}
+
+.submit-btn {
+    width: 100%;
+    padding: 16px;
+    background: var(--primary);
+    color: var(--text-primary);
+    border: none;
+    border-radius: var(--radius-md);
+    font-size: 18px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: var(--transition);
+    margin-top: 16px;
+}
+
+.submit-btn:hover {
+    background: var(--primary-hover);
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-glow);
+}

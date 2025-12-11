@@ -1,33 +1,27 @@
-/* ===== Dyskolos x Spotify Design System ===== */
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap');
 
 :root {
-    /* Dyskolos Color Palette - Dark & Tech */
     --primary: #1DB954;
     --primary-hover: #1ed760;
     --primary-dark: #169c46;
     --secondary: #6366f1;
     --secondary-hover: #4f46e5;
     
-    /* Dark Theme - Inspired by Dyskolos.fr */
     --bg-primary: #0a0e27;
     --bg-secondary: #111827;
     --bg-tertiary: #1f2937;
     --bg-elevated: #374151;
     --bg-card: rgba(31, 41, 55, 0.8);
     
-    /* Text Colors */
     --text-primary: #ffffff;
     --text-secondary: #9ca3af;
     --text-muted: #6b7280;
     
-    /* Accents */
     --accent-success: #10b981;
     --accent-error: #ef4444;
     --accent-warning: #f59e0b;
     --accent-info: #3b82f6;
     
-    /* Shadows */
     --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
     --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.3);
     --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.5);
@@ -35,19 +29,16 @@
     --shadow-glow: 0 0 30px rgba(29, 185, 84, 0.4);
     --shadow-glow-purple: 0 0 30px rgba(99, 102, 241, 0.4);
     
-    /* Border Radius */
     --radius-sm: 6px;
     --radius-md: 12px;
     --radius-lg: 16px;
     --radius-xl: 24px;
     --radius-full: 9999px;
     
-    /* Transitions */
     --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
     --transition-fast: all 0.15s ease;
 }
 
-/* ===== Reset & Base ===== */
 * {
     margin: 0;
     padding: 0;

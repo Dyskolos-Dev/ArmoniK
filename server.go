@@ -251,12 +251,12 @@ func BlindTest(w http.ResponseWriter, r *http.Request) {
 	tmpl.Execute(w, r)
 }
 
-func PetitBac(w http.ResponseWriter, r *http.Request) {
+func PetitbacHandler(w http.ResponseWriter, r *http.Request) {
 	tmpl, err := template.ParseFiles("templates/petitbac.html")
 	if err != nil {
 		log.Fatal(err)
 	}
-	tmpl.Execute(w, r)
+	tmpl.Execute(w, nil)
 }
 
 func main() {
@@ -278,10 +278,10 @@ func main() {
 	http.HandleFunc("/createsalle", CreateSalle)
 	http.HandleFunc("/joinsalle", JoinSalle)
 	http.HandleFunc("/blindtest", BlindTest)
-	http.HandleFunc("/petitbac", PetitBac)
-
 	http.HandleFunc("/api/categories", GetCategoriesHandler)
 	http.HandleFunc("/ws/blindtest", BlindTestWSHandler)
+	http.HandleFunc("/petitbac", PetitbacHandler)
+	http.HandleFunc("/ws/petitbac", PetitBacWSHandler)
 
 	log.Println("🎵 Serveur démarré sur http://localhost:8083")
 	log.Fatal(http.ListenAndServe(":8083", nil))

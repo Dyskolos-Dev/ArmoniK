@@ -1,0 +1,51 @@
+/* Create Salle page specific styles */
+
+/* Header section */
+.page-header {
+    padding-top: 40px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.page-header .logo {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    text-decoration: none;
+}
+
+.page-header .logo img {
+    height: 60px;
+    width: auto;
+}
+
+.page-header .logo span {
+    font-size: 32px;
+    font-weight: 900;
+    background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+
+/* Button overrides */
+.btn-full-width {
+    width: 100%;
+}
+
+/* Footer note */
+.footer-note {
+    color: var(--text-secondary);
+    font-size: 14px;
+}
+
+.footer-note-link {
+    margin-top: 16px;
+}
+
+/* Footer link color */
+.footer p a {
+    color: var(--primary);
+    text-decoration: none;
+}
