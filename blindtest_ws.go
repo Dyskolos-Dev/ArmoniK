@@ -63,10 +63,7 @@ func BlindTestWSHandler(w http.ResponseWriter, r *http.Request) {
 				MaxRounds:    maxRounds,
 			}
 
-			sessionMutex.Lock()
 			gameSessions[sessionID] = session
-			sessionMutex.Unlock()
-
 			StartGame(session)
 
 		} else if msg.Type == "submit_answer" {

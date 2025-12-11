@@ -118,24 +118,14 @@
 
         .message.success {
             background: rgba(16, 185, 129, 0.2);
-            border: 1px solid var(--accent-success);
-            color: var(--accent-success);
+            border: 1px solid #10b981;
+            color: #10b981;
         }
 
         .message.error {
             background: rgba(239, 68, 68, 0.2);
-            border: 1px solid var(--accent-error);
-            color: var(--accent-error);
-        }
-
-        .timer.warning {
-            color: var(--accent-error) !important;
-            animation: pulse 1s ease-in-out infinite;
-        }
-
-        @keyframes pulse {
-            0%, 100% { opacity: 1; }
-            50% { opacity: 0.6; }
+            border: 1px solid #ef4444;
+            color: #ef4444;
         }
 
         .category-grid {
@@ -182,12 +172,16 @@
             font-weight: 900;
             color: var(--primary);
         }
+
+        .hidden {
+            display: none !important;
+        }
     </style>
 </head>
 <body>
     <div class="game-wrapper">
         <div class="container" style="padding: 20px 0; margin-bottom: 20px;">
-            <a href="/" class="btn btn-secondary">← Accueil</a>
+            <a href="/home" class="btn btn-secondary">← Accueil</a>
         </div>
 
         <!-- Category Selection -->
@@ -203,7 +197,7 @@
                     <label style="display: block; margin-bottom: 8px; font-weight: 600;">
                         Temps par manche : <span id="time-display">30</span> secondes
                     </label>
-                    <input type="range" id="time-slider" min="10" max="30" value="30" step="5" 
+                    <input type="range" id="time-slider" min="10" max="60" value="30" step="5" 
                            style="width: 100%; accent-color: var(--primary);">
                 </div>
                 
@@ -252,7 +246,7 @@
                         type="text" 
                         id="answer-input" 
                         class="answer-input" 
-                        placeholder="Quel est le titre ?" 
+                        placeholder="Artiste ou titre de la chanson..." 
                         autocomplete="off"
                     >
                     <div class="btn-group">
@@ -272,7 +266,7 @@
                 <span id="rounds-completed">0</span> manches complétées
             </p>
             <button id="restart-btn" class="btn btn-primary">🔄 Rejouer</button>
-            <a href="/" class="btn btn-secondary" style="margin-left: 16px;">🏠 Accueil</a>
+            <a href="/home" class="btn btn-secondary" style="margin-left: 16px;">🏠 Accueil</a>
         </div>
     </div>
 
@@ -280,7 +274,6 @@
 let ws = null;
 let selectedCategory = null;
 
-// 1. Charger les catégories au démarrage
 fetch('/api/categories')
     .then(r => r.json())
     .then(data => {
@@ -297,11 +290,12 @@ fetch('/api/categories')
             };
             grid.appendChild(card);
         });
-    });
+    })
+    .catch(err => console.error('Erreur chargement catégories:', err));
 
-// 2. Connecter WebSocket
 function connectWS() {
     ws = new WebSocket('ws://' + window.location.host + '/ws/blindtest');
+    
     ws.onmessage = (e) => {
         const msg = JSON.parse(e.data);
         
@@ -309,21 +303,46 @@ function connectWS() {
             document.getElementById('score').textContent = msg.payload.score;
             document.getElementById('round').textContent = msg.payload.current_track + '/' + msg.payload.total_tracks;
             document.getElementById('timer').textContent = msg.payload.time_left;
-            document.getElementById('album-cover').src = msg.payload.album_cover;
+            
+            const cover = document.getElementById('album-cover');
+            cover.src = msg.payload.album_cover;
+            
+            if (msg.payload.reveal_cover) {
+                cover.classList.add('revealed');
+            } else {
+                cover.classList.remove('revealed');
+            }
+            
             document.getElementById('audio-source').src = msg.payload.preview_url;
             document.getElementById('audio-player').load();
             document.getElementById('audio-player').play();
+            
+            const messageDiv = document.getElementById('message');
+            if (msg.payload.message) {
+                messageDiv.textContent = msg.payload.message;
+                messageDiv.className = 'message show ' + msg.payload.message_type;
+            } else {
+                messageDiv.className = 'message';
+            }
+            
+            document.getElementById('answer-input').value = '';
+            document.getElementById('answer-input').focus();
+            
         } else if (msg.type === 'timer_update') {
             document.getElementById('timer').textContent = msg.payload.time_left;
+            
         } else if (msg.type === 'game_over') {
             document.getElementById('game-screen').classList.add('hidden');
             document.getElementById('gameover-screen').classList.remove('hidden');
             document.getElementById('final-score').textContent = msg.payload.score;
+            document.getElementById('rounds-completed').textContent = msg.payload.current_track;
         }
     };
+    
+    ws.onerror = (err) => console.error('Erreur WebSocket:', err);
+    ws.onclose = () => console.log('WebSocket fermé');
 }
 
-// 3. Bouton démarrer
 document.getElementById('start-btn').onclick = () => {
     connectWS();
     document.getElementById('category-screen').classList.add('hidden');
@@ -340,7 +359,6 @@ document.getElementById('start-btn').onclick = () => {
     }, 100);
 };
 
-// 4. Bouton valider
 document.getElementById('submit-btn').onclick = () => {
     const answer = document.getElementById('answer-input').value.trim();
     if (answer) {
@@ -348,21 +366,30 @@ document.getElementById('submit-btn').onclick = () => {
             type: 'submit_answer',
             payload: { answer: answer }
         }));
+        document.getElementById('submit-btn').disabled = true;
+        setTimeout(() => {
+            document.getElementById('submit-btn').disabled = false;
+        }, 3000);
     }
 };
 
-// 5. Sliders
 document.getElementById('time-slider').oninput = function() {
     document.getElementById('time-display').textContent = this.value;
 };
+
 document.getElementById('rounds-slider').oninput = function() {
     document.getElementById('rounds-display').textContent = this.value;
 };
 
-// 6. Touche Entrée
 document.getElementById('answer-input').addEventListener('keypress', (e) => {
-    if (e.key === 'Enter') document.getElementById('submit-btn').click();
+    if (e.key === 'Enter') {
+        document.getElementById('submit-btn').click();
+    }
 });
+
+document.getElementById('restart-btn').onclick = () => {
+    location.reload();
+};
     </script>
 </body>
 </html>
