@@ -19,9 +19,6 @@
                 <div>
                     <div>
                         {{if .IsLoggedIn}}
-                        <a href="/multiplayer" class="btn btn-secondary">
-                            👥 Parties multijoueur
-                        </a>
                         <div class="user-badge">
                             <span class="username">👤 {{.Username}}</span>
                             <a href="/logout">
@@ -80,7 +77,7 @@
                     <span class="badge badge-info">5 catégories</span>
                     <span class="badge badge-info">10 manches</span>
                 </div>
-                <a href="/blindtest" class="btn btn-primary">
+                <a href="/createsalle" class="btn btn-primary">
                     🎮 Jouer maintenant
                 </a>
             </div>
@@ -97,7 +94,7 @@
                     <span class="badge badge-info">Multijoueur</span>
                     <span class="badge badge-info">Temps limité</span>
                 </div>
-                <a href="/petitbac">
+                <a href="/createsalle">
                     <button class="btn btn-outline">
                     🎮 Jouer maintenant
                     </button>
