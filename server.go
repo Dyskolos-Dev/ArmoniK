@@ -63,6 +63,19 @@ func InitDB() {
 		log.Fatal(err)
 	}
 
+	createROOM_USERSTable := `
+	CREATE TABLE IF NOT EXISTS rooms_User (
+		code_rooms TEXT NOT NULL,
+		username_rooms TEXT NOT NULL,
+		FOREIGN KEY(code_rooms) REFERENCES rooms(code),
+		FOREIGN KEY(username_rooms) REFERENCES users(username)
+	);`
+
+	_, err = DB.Exec(createROOM_USERSTable)
+	if err != nil {
+		log.Fatal(err)
+	}
+
 	log.Println("✅ Base de données initialisée")
 }
 
