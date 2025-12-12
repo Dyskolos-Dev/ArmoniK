@@ -35,12 +35,14 @@ func PetitBacWSHandler(w http.ResponseWriter, r *http.Request) {
 		log.Fatal(err)
 	}
 	defer conn.Close()
-	sessionID := uuid.New().String()
+
+	code := r.URL.Query().Get("code")
 	cookie, err := r.Cookie("session_id")
 	username := ""
 	if err == nil {
 		username = sessionUsers[cookie.Value]
 	}
+
 	joueur := &Joueur{
 		Username: username,
 		Conn:     conn,
@@ -49,18 +51,51 @@ func PetitBacWSHandler(w http.ResponseWriter, r *http.Request) {
 		Score:    0,
 	}
 
-	session := &Session{
-		RoomID:      sessionID,
-		Joueurs:     []*Joueur{joueur},
-		Lettre:      "",
-		LettreUse:   []string{},
-		ReponseRecu: 0,
-		VoteRecu:    0,
+	var session *Session
+	var sessionID string
+
+	// Mode multiplayer : utiliser la room existante
+	if code != "" {
+		sessionID = code
+		session, exists := petitBacRooms[code]
+		if !exists {
+			// Première personne à se connecter, créer la session
+			session = &Session{
+				RoomID:      code,
+				Joueurs:     []*Joueur{},
+				Lettre:      "",
+				LettreUse:   []string{},
+				ReponseRecu: 0,
+				VoteRecu:    0,
+			}
+			LettreRandom(session)
+			petitBacRooms[code] = session
+		}
+		session.Joueurs = append(session.Joueurs, joueur)
+	} else {
+		// Mode solo
+		sessionID = uuid.New().String()
+		session = &Session{
+			RoomID:      sessionID,
+			Joueurs:     []*Joueur{joueur},
+			Lettre:      "",
+			LettreUse:   []string{},
+			ReponseRecu: 0,
+			VoteRecu:    0,
+		}
+		LettreRandom(session)
+		petitBacRooms[sessionID] = session
 	}
-	LettreRandom(session)
-	petitBacRooms[sessionID] = session
 
 	conn.WriteJSON(WSMessage{Type: "connected", Payload: map[string]string{"username": username}})
+
+	// Envoyer la lettre immédiatement à tous les joueurs connectés
+	for _, j := range session.Joueurs {
+		j.Conn.WriteJSON(WSMessage{
+			Type:    "game_started",
+			Payload: map[string]string{"lettre": session.Lettre},
+		})
+	}
 
 	for {
 		var msg WSMessage
@@ -69,10 +104,13 @@ func PetitBacWSHandler(w http.ResponseWriter, r *http.Request) {
 		}
 
 		if msg.Type == "start_game" {
-			conn.WriteJSON(WSMessage{
-				Type:    "game_started",
-				Payload: map[string]string{"lettre": session.Lettre},
-			})
+			// Envoyer à TOUS les joueurs de la session
+			for _, j := range session.Joueurs {
+				j.Conn.WriteJSON(WSMessage{
+					Type:    "game_started",
+					Payload: map[string]string{"lettre": session.Lettre},
+				})
+			}
 
 		} else if msg.Type == "submit_answer" {
 			data := msg.Payload.(map[string]interface{})
@@ -158,7 +196,34 @@ func PetitBacWSHandler(w http.ResponseWriter, r *http.Request) {
 					})
 				}
 			}
+
+		} else if msg.Type == "next_round" {
+			session.ReponseRecu = 0
+			session.VoteRecu = 0
+			for _, p := range session.Joueurs {
+				p.Reponses = make(map[string]string)
+				p.Votes = make(map[string]int)
+			}
+			LettreRandom(session)
+
+			conn.WriteJSON(WSMessage{
+				Type:    "game_started",
+				Payload: map[string]string{"lettre": session.Lettre},
+			})
 		}
 	}
-	delete(petitBacRooms, sessionID)
+
+	// Retirer le joueur de la session
+	newJoueurs := []*Joueur{}
+	for _, j := range session.Joueurs {
+		if j.Username != username {
+			newJoueurs = append(newJoueurs, j)
+		}
+	}
+	session.Joueurs = newJoueurs
+
+	// Supprimer la session si plus personne
+	if len(session.Joueurs) == 0 {
+		delete(petitBacRooms, sessionID)
+	}
 }

@@ -62,7 +62,7 @@
             <div id="results-phase" class="phase" style="display: none;">
                 <h2>Résultats</h2>
                 <div id="results-container"></div>
-                <button onclick="location.reload()" class="submit-btn">Nouvelle partie</button>
+                <button id="next-round-btn" class="submit-btn">Manche suivante</button>
             </div>
         </div>
     </div>
@@ -75,12 +75,22 @@
             document.getElementById(id).style.display = "block";
         };
 
-        ws = new WebSocket("ws://" + location.host + "/ws/petitbac");
+        // Récupérer le code de la room depuis l'URL
+        const params = new URLSearchParams(window.location.search);
+        const code = params.get('code') || '';
+        
+        // Connexion WebSocket avec le code
+        const wsUrl = code ? "ws://" + location.host + "/ws/petitbac?code=" + code : "ws://" + location.host + "/ws/petitbac";
+        ws = new WebSocket(wsUrl);
+        
         ws.onopen = () => send("start_game", {});
         ws.onmessage = (e) => {
             const msg = JSON.parse(e.data);
+            console.log("Message reçu:", msg);
             if (msg.type === "game_started") {
-                document.getElementById("current-letter").textContent = "Lettre: " + msg.payload.lettre;
+                console.log("Lettre reçue:", msg.payload.lettre);
+                document.getElementById("current-letter").textContent = msg.payload.lettre;
+                document.getElementById("answer-form").reset();
                 show("answer-phase");
             } else if (msg.type === "votephase") {
                 const container = document.getElementById("vote-container");
@@ -122,6 +132,11 @@
             });
             send("vote_answer", votes);
             show("waiting-players-phase");
+        };
+
+        document.getElementById("next-round-btn").onclick = () => {
+            send("next_round", {});
+            show("waiting-phase");
         };
     </script>
 </body>

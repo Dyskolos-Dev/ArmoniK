@@ -347,6 +347,44 @@ func PetitbacHandler(w http.ResponseWriter, r *http.Request) {
 	tmpl.Execute(w, nil)
 }
 
+func JoinRoomHandler(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodPost {
+		http.Error(w, "Méthode non autorisée", http.StatusMethodNotAllowed)
+		return
+	}
+
+	cookie, err := r.Cookie("session_id")
+	if err != nil {
+		http.Error(w, "Non authentifié", http.StatusUnauthorized)
+		return
+	}
+	username, ok := sessionUsers[cookie.Value]
+	if !ok {
+		http.Error(w, "Session invalide", http.StatusUnauthorized)
+		return
+	}
+	code := r.FormValue("code")
+	if code == "" {
+		http.Error(w, "Code manquant", http.StatusBadRequest)
+		return
+	}
+
+	var RoomVerif string
+	err = DB.QueryRow(`SELECT code FROM rooms WHERE code = ?;`, code).Scan(&RoomVerif)
+	if err != nil {
+		http.Error(w, "Room introuvable", http.StatusNotFound)
+		return
+	}
+
+	_, err = DB.Exec(`INSERT INTO rooms_User (code_rooms, username_rooms) VALUES(?, ?);`, code, username)
+	if err != nil {
+		http.Error(w, "Erreur ajout joueur", http.StatusInternalServerError)
+		return
+	}
+
+	http.Redirect(w, r, "/lobby?code="+code, http.StatusFound)
+}
+
 func main() {
 	rand.Seed(time.Now().UnixNano())
 	InitDB()
@@ -372,7 +410,8 @@ func main() {
 	http.HandleFunc("/ws/blindtest", BlindTestWSHandler)
 	http.HandleFunc("/petitbac", PetitbacHandler)
 	http.HandleFunc("/ws/petitbac", PetitBacWSHandler)
-	http.HandleFunc("/ws/room", RoomWSHandler)
+	http.HandleFunc("/ws/lobby", RoomWSHandler)
+	http.HandleFunc("/joinroom", JoinRoomHandler)
 
 	log.Println("🎵 Serveur démarré sur http://localhost:8083")
 	log.Fatal(http.ListenAndServe(":8083", nil))

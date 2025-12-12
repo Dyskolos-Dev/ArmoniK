@@ -20,41 +20,29 @@
         <h2>🌐 Rejoindre une salle</h2>
         <p>Entrez le code de la salle pour rejoindre la partie</p>
 
-        <div class="alert alert-info">
-            <span>ℹ️</span>
-            <span>Le mode multijoueur sera bientôt disponible !</span>
-        </div>
-
-        <form>
+        <form action="/joinroom" method="post">
             <div class="input-group">
                 <label class="input-label">Code de la salle</label>
                 <input 
                     type="text" 
+                    name="code"
                     class="input" 
                     placeholder="Entrez le code à 6 chiffres" 
                     maxlength="6"
+                    required
                     style="text-align: center; font-size: 24px; letter-spacing: 8px; font-weight: 700;"
-                    disabled
                 >
                 <p style="font-size: 12px; color: var(--text-muted); margin-top: 8px;">
                     Le code vous a été communiqué par l'hôte de la partie
                 </p>
             </div>
 
-            <div class="input-group">
-                <label class="input-label">Votre pseudo</label>
-                <input type="text" class="input" placeholder="ChoisissezUnPseudo" disabled>
-            </div>
-
-            <button type="button" class="btn btn-primary" style="width: 100%;" disabled>
+            <button type="submit" class="btn btn-primary" style="width: 100%;">
                 🎮 Rejoindre la partie
             </button>
         </form>
 
         <div class="text-center mt-3">
-            <p style="color: var(--text-secondary); font-size: 14px;">
-                En attendant, profitez du mode solo !
-            </p>
             <a href="/blindtest" class="btn btn-outline" style="margin-top: 16px;">
                 Jouer en solo →
             </a>

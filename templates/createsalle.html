@@ -142,7 +142,7 @@ document.getElementById('createRoomForm').addEventListener('submit', async (e) =
                 max_rounds: formData.get('max_rounds') || ''
             });
 
-            window.location.href = `/lobby?${params.toString()}`;
+            window.location.href = "/lobby?code=" + data.code;
     } catch (error) {
         alert('Erreur de connexion: ' + error);
     }

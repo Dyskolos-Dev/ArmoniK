@@ -21,6 +21,7 @@ type Room struct {
 	Code         string
 	Participants *[]Participant
 	Host         string
+	Jeu          string // Ajout du champ Jeu
 }
 
 func RoomWSHandler(w http.ResponseWriter, r *http.Request) {
@@ -44,8 +45,9 @@ func RoomWSHandler(w http.ResponseWriter, r *http.Request) {
 
 	var p Participant
 	var UsernameHost string
+	var jeu string
 
-	err = DB.QueryRow(`SELECT hostname FROM rooms WHERE code = ?;`, code).Scan(&UsernameHost)
+	err = DB.QueryRow(`SELECT hostname, jeu FROM rooms WHERE code = ?;`, code).Scan(&UsernameHost, &jeu)
 	if err != nil {
 		conn.WriteJSON(WSMessage{Type: "error", Payload: "Room introuvable"})
 		return
@@ -63,5 +65,66 @@ func RoomWSHandler(w http.ResponseWriter, r *http.Request) {
 			Conn:     conn,
 			Host:     false,
 		}
+	}
+
+	room, exists := activeRooms[code]
+	if !exists {
+		room = &Room{
+			Code:         code,
+			Participants: &[]Participant{},
+			Host:         UsernameHost,
+			Jeu:          jeu,
+		}
+		activeRooms[code] = room
+	}
+	*room.Participants = append(*room.Participants, p)
+
+	usernames := []string{}
+	for _, participant := range *room.Participants {
+		usernames = append(usernames, participant.Username)
+	}
+	for _, participant := range *room.Participants {
+		participant.Conn.WriteJSON(WSMessage{
+			Type: "player_list",
+			Payload: map[string]interface{}{
+				"players":       usernames,
+				"host_username": UsernameHost,
+			},
+		})
+	}
+
+	for {
+		var msg WSMessage
+		if conn.ReadJSON(&msg) != nil {
+			break
+		}
+
+		if msg.Type == "start_game" {
+			if !p.Host {
+				continue
+			}
+
+			for _, participant := range *room.Participants {
+				participant.Conn.WriteJSON(WSMessage{
+					Type: "game_starting",
+					Payload: map[string]interface{}{
+						"jeu":  room.Jeu,
+						"code": code,
+					},
+				})
+			}
+		}
+	}
+
+	newParticipants := []Participant{}
+	for _, participant := range *room.Participants {
+		if participant.Username != username {
+			newParticipants = append(newParticipants, participant)
+		}
+	}
+	*room.Participants = newParticipants
+
+	if len(*room.Participants) == 0 {
+		delete(activeRooms, code)
 	}
 }

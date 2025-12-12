@@ -89,17 +89,29 @@
 
     ws.onmessage = (event) => {
         const msg = JSON.parse(event.data);
+        console.log("Message reçu:", msg);
 
         if (msg.type === 'room_info') {
-            document.getElementById('host').textContent = msg.host;
-            document.getElementById('game').textContent = msg.jeu;
-            document.getElementById('category').textContent = msg.category;
-            document.getElementById('max-players').textContent = msg.max_players;
-            document.getElementById('rounds').textContent = msg.max_rounds;
+            const hostName = msg.payload.host;
+            document.getElementById('host').textContent = hostName;
+            document.getElementById('game').textContent = msg.payload.jeu || '--';
+            document.getElementById('category').textContent = msg.payload.category || '--';
+            document.getElementById('max-players').textContent = msg.payload.max_players || '--';
+            document.getElementById('rounds').textContent = msg.payload.max_rounds || '--';
         }
 
         if (msg.type === 'player_list') {
-            renderPlayers(msg.players, msg.host_username);
+            const players = msg.payload.players;
+            const hostUsername = msg.payload.host_username;
+            console.log("Players:", players, "Host:", hostUsername);
+            renderPlayers(players, hostUsername);
+            
+            // Activer le bouton start seulement pour le host
+            const currentUser = players[players.length - 1]; // Dernière personne connectée = vous
+            if (currentUser === hostUsername) {
+                document.getElementById('start-btn').disabled = false;
+                document.getElementById('start-btn').textContent = '🚀 Démarrer la partie';
+            }
         }
 
         if (msg.type === 'button_state') {
@@ -108,8 +120,9 @@
             startBtn.textContent = msg.button_text;
         }
 
-        if (msg.type === 'game_starting') {
-            window.location.href = `/blindtest?code=${code}`;
+        if (msg.type === "game_starting") {
+            const jeu = typeof msg.payload === 'object' ? msg.payload.jeu : msg.payload;
+            window.location.href = "/" + jeu + "?code=" + code;
         }
     };
 
