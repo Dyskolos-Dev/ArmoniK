@@ -54,12 +54,10 @@ func PetitBacWSHandler(w http.ResponseWriter, r *http.Request) {
 	var session *Session
 	var sessionID string
 
-	// Mode multiplayer : utiliser la room existante
 	if code != "" {
 		sessionID = code
 		session, exists := petitBacRooms[code]
 		if !exists {
-			// Première personne à se connecter, créer la session
 			session = &Session{
 				RoomID:      code,
 				Joueurs:     []*Joueur{},
@@ -73,7 +71,6 @@ func PetitBacWSHandler(w http.ResponseWriter, r *http.Request) {
 		}
 		session.Joueurs = append(session.Joueurs, joueur)
 	} else {
-		// Mode solo
 		sessionID = uuid.New().String()
 		session = &Session{
 			RoomID:      sessionID,
@@ -89,7 +86,6 @@ func PetitBacWSHandler(w http.ResponseWriter, r *http.Request) {
 
 	conn.WriteJSON(WSMessage{Type: "connected", Payload: map[string]string{"username": username}})
 
-	// Envoyer la lettre immédiatement à tous les joueurs connectés
 	for _, j := range session.Joueurs {
 		j.Conn.WriteJSON(WSMessage{
 			Type:    "game_started",
@@ -104,7 +100,6 @@ func PetitBacWSHandler(w http.ResponseWriter, r *http.Request) {
 		}
 
 		if msg.Type == "start_game" {
-			// Envoyer à TOUS les joueurs de la session
 			for _, j := range session.Joueurs {
 				j.Conn.WriteJSON(WSMessage{
 					Type:    "game_started",
@@ -213,7 +208,6 @@ func PetitBacWSHandler(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 
-	// Retirer le joueur de la session
 	newJoueurs := []*Joueur{}
 	for _, j := range session.Joueurs {
 		if j.Username != username {
@@ -222,7 +216,6 @@ func PetitBacWSHandler(w http.ResponseWriter, r *http.Request) {
 	}
 	session.Joueurs = newJoueurs
 
-	// Supprimer la session si plus personne
 	if len(session.Joueurs) == 0 {
 		delete(petitBacRooms, sessionID)
 	}
