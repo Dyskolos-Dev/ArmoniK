@@ -25,8 +25,6 @@ type Session struct {
 	Joueurs     []*Joueur
 	Lettre      string
 	LettreUse   []string
-	IsStart     bool
-	Phase       string
 	ReponseRecu int
 	VoteRecu    int
 }
@@ -56,8 +54,6 @@ func PetitBacWSHandler(w http.ResponseWriter, r *http.Request) {
 		Joueurs:     []*Joueur{joueur},
 		Lettre:      "",
 		LettreUse:   []string{},
-		IsStart:     false,
-		Phase:       "",
 		ReponseRecu: 0,
 		VoteRecu:    0,
 	}
