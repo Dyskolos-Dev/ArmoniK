@@ -7,17 +7,9 @@ import (
 	"net/http"
 	"net/url"
 	"os"
-	"strings"
-	"time"
 )
 
-var (
-	spotifyClientID     = "b3b2758405b84526a493f5d5e6163a41"
-	spotifyClientSecret = "dfb9876bb5dd4525b0abaac708e6fd9b"
-	spotifyToken        string
-	tokenExpiry         time.Time
-	categories          []Category
-)
+var categories []Category
 
 type Category struct {
 	ID      string   `json:"id"`
@@ -32,31 +24,17 @@ type Track struct {
 	AlbumCover string `json:"album_cover"`
 }
 
-type spotifyTokenResponse struct {
-	AccessToken string  `json:"access_token"`
-	ExpiresIn   float64 `json:"expires_in"`
-}
-
-type spotifySearchResponse struct {
-	Tracks struct {
-		Items []struct {
-			Name    string
-			Artists []struct {
-				Name string
-			}
-			Album struct {
-				Images []struct {
-					URL string
-				}
-			}
-		}
-	}
-}
-
 type deezerSearchResponse struct {
 	Data []struct {
-		Preview string
-	}
+		Title   string `json:"title"`
+		Preview string `json:"preview"`
+		Artist  struct {
+			Name string `json:"name"`
+		} `json:"artist"`
+		Album struct {
+			Cover string `json:"cover_medium"`
+		} `json:"album"`
+	} `json:"data"`
 }
 
 func loadCategories() error {
@@ -91,111 +69,33 @@ func GetCategoriesHandler(w http.ResponseWriter, r *http.Request) {
 	})
 }
 
-func getSpotifyToken() (string, error) {
-	if time.Now().Before(tokenExpiry) && spotifyToken != "" {
-		return spotifyToken, nil
-	}
-
-	data := url.Values{}
-	data.Set("grant_type", "client_credentials")
-
-	req, err := http.NewRequest("POST", "https://accounts.spotify.com/api/token", strings.NewReader(data.Encode()))
-	if err != nil {
-		return "", err
-	}
-
-	req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
-	req.SetBasicAuth(spotifyClientID, spotifyClientSecret)
-
-	client := &http.Client{Timeout: 10 * time.Second}
-	resp, err := client.Do(req)
-	if err != nil {
-		return "", err
-	}
-	defer resp.Body.Close()
-
-	var result spotifyTokenResponse
-	if err := json.NewDecoder(resp.Body).Decode(&result); err != nil {
-		return "", err
-	}
-
-	spotifyToken = result.AccessToken
-	tokenExpiry = time.Now().Add(time.Duration(result.ExpiresIn) * time.Second)
-	return spotifyToken, nil
-}
-
-func searchSpotifyTracks(artist string) ([]Track, error) {
-	token, err := getSpotifyToken()
-	if err != nil {
-		return nil, err
-	}
-
-	searchURL := fmt.Sprintf("https://api.spotify.com/v1/search?q=artist:%s&type=track&limit=10", url.QueryEscape(artist))
-
-	req, err := http.NewRequest("GET", searchURL, nil)
-	if err != nil {
-		return nil, err
-	}
-	req.Header.Set("Authorization", "Bearer "+token)
-
-	client := &http.Client{Timeout: 10 * time.Second}
-	resp, err := client.Do(req)
-	if err != nil {
-		return nil, err
-	}
-	defer resp.Body.Close()
-
-	var spotifyResp spotifySearchResponse
-	if err := json.NewDecoder(resp.Body).Decode(&spotifyResp); err != nil {
-		return nil, err
-	}
-
-	var tracks []Track
-	for _, item := range spotifyResp.Tracks.Items {
-		if len(item.Artists) == 0 || len(tracks) >= 5 {
-			continue
-		}
-
-		cover := ""
-		if len(item.Album.Images) > 0 {
-			cover = item.Album.Images[0].URL
-		}
-
-		preview := findDeezerPreview(item.Name, item.Artists[0].Name)
-		if preview != "" {
-			tracks = append(tracks, Track{
-				Title:      item.Name,
-				Artist:     item.Artists[0].Name,
-				PreviewURL: preview,
-				AlbumCover: cover,
-			})
-		}
-	}
-
-	return tracks, nil
-}
-
-func findDeezerPreview(title, artist string) string {
-	searchURL := fmt.Sprintf("https://api.deezer.com/search?q=%s&limit=5", url.QueryEscape(artist+" "+title))
+func searchDeezerTracks(artist string) ([]Track, error) {
+	searchURL := fmt.Sprintf("https://api.deezer.com/search?q=artist:\"%s\"&limit=10", url.QueryEscape(artist))
 
 	resp, err := http.Get(searchURL)
 	if err != nil {
-		return ""
+		return nil, err
 	}
 	defer resp.Body.Close()
 
 	var result deezerSearchResponse
 	if err := json.NewDecoder(resp.Body).Decode(&result); err != nil {
-		return ""
+		return nil, err
 	}
 
+	var tracks []Track
 	for _, item := range result.Data {
-		if item.Preview != "" {
-			return item.Preview
+		if item.Preview != "" && len(tracks) < 10 {
+			tracks = append(tracks, Track{
+				Title:      item.Title,
+				Artist:     item.Artist.Name,
+				PreviewURL: item.Preview,
+				AlbumCover: item.Album.Cover,
+			})
 		}
 	}
 
-	return ""
+	return tracks, nil
 }
 
 func loadTracksForGame(category string, maxTracks int) []Track {
@@ -225,7 +125,7 @@ func loadTracksForGame(category string, maxTracks int) []Track {
 			break
 		}
 
-		found, _ := searchSpotifyTracks(artist)
+		found, _ := searchDeezerTracks(artist)
 		if len(found) > 0 {
 			tracks = append(tracks, found[rand.Intn(len(found))])
 		}
