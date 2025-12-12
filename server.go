@@ -372,6 +372,7 @@ func main() {
 	http.HandleFunc("/ws/blindtest", BlindTestWSHandler)
 	http.HandleFunc("/petitbac", PetitbacHandler)
 	http.HandleFunc("/ws/petitbac", PetitBacWSHandler)
+	http.HandleFunc("/ws/room", RoomWSHandler)
 
 	log.Println("🎵 Serveur démarré sur http://localhost:8083")
 	log.Fatal(http.ListenAndServe(":8083", nil))
