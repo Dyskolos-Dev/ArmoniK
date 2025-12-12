@@ -7,6 +7,7 @@ import (
 	"net/http"
 	"net/url"
 	"os"
+	"strings"
 )
 
 var categories []Category
@@ -70,7 +71,7 @@ func GetCategoriesHandler(w http.ResponseWriter, r *http.Request) {
 }
 
 func searchDeezerTracks(artist string) ([]Track, error) {
-	searchURL := fmt.Sprintf("https://api.deezer.com/search?q=artist:\"%s\"&limit=10", url.QueryEscape(artist))
+	searchURL := fmt.Sprintf("https://api.deezer.com/search?q=artist:\"%s\"&limit=30", url.QueryEscape(artist))
 
 	resp, err := http.Get(searchURL)
 	if err != nil {
@@ -84,8 +85,17 @@ func searchDeezerTracks(artist string) ([]Track, error) {
 	}
 
 	var tracks []Track
+	artistLower := strings.ToLower(strings.TrimSpace(artist))
+
 	for _, item := range result.Data {
-		if item.Preview != "" && len(tracks) < 10 {
+		if item.Preview == "" {
+			continue
+		}
+		itemArtistLower := strings.ToLower(strings.TrimSpace(item.Artist.Name))
+
+		if itemArtistLower == artistLower ||
+			strings.HasPrefix(itemArtistLower, artistLower+" ") ||
+			strings.HasPrefix(itemArtistLower, artistLower+",") {
 			tracks = append(tracks, Track{
 				Title:      item.Title,
 				Artist:     item.Artist.Name,
@@ -125,10 +135,10 @@ func loadTracksForGame(category string, maxTracks int) []Track {
 			break
 		}
 
-		found, _ := searchDeezerTracks(artist)
-		if len(found) > 0 {
-			tracks = append(tracks, found[rand.Intn(len(found))])
-		}
+		found, err := searchDeezerTracks(artist)
+		if err == nil && len(found) > 0 {
+			tracks = append(tracks, found[0])
+		} //ca prends le 1er morceau trv de l'artiste
 	}
 
 	return tracks
