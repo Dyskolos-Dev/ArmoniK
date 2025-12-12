@@ -33,3 +33,18 @@ func LettreRandom(session *Session) {
 	session.Lettre = result
 	session.LettreUse = append(session.LettreUse, result)
 }
+
+func CodeRandom() string {
+	char := "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"
+	var result string
+	for i := 0; i <= 5; i++ {
+		index := rand.Intn(36)
+		result += string(char[index])
+	}
+	var CodeIsUsed string
+	DB.QueryRow(`SELECT code FROM rooms WHERE code = ?;`, result).Scan(&CodeIsUsed)
+	if len(CodeIsUsed) > 0 {
+		CodeRandom()
+	}
+	return result
+}

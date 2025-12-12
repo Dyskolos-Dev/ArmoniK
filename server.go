@@ -51,6 +51,18 @@ func InitDB() {
 		log.Fatal(err)
 	}
 
+	createRoomTable := `
+	CREATE TABLE IF NOT EXISTS rooms (
+		code TEXT PRIMARY KEY,
+		hostname TEXT NOT NULL,
+		jeu TEXT NOT NULL
+	);`
+
+	_, err = DB.Exec(createRoomTable)
+	if err != nil {
+		log.Fatal(err)
+	}
+
 	log.Println("✅ Base de données initialisée")
 }
 
