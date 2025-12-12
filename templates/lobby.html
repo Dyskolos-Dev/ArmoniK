@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lobby - ArmoniK</title>
+    <link rel="icon" type="image/x-icon" href="/static/favicon.ico">
+    <link rel="stylesheet" href="/static/style.css">
+    <link rel="stylesheet" href="/static/createsalle.css">
+</head>
+<body>
+    <div class="container page-header">
+        <a href="/" class="logo">
+            <img src="/static/image.png" alt="ArmoniK">
+            <span>ArmoniK</span>
+        </a>
+        <a href="/home" class="btn btn-secondary">← Retour à l'accueil</a>
+    </div>
+
+    <div class="form-container" style="max-width: 720px;">
+        <h2>⏳ Salle en attente</h2>
+        <p id="room-subtitle">Partage le code à tes amis pour rejoindre</p>
+
+        <div class="card" style="margin-bottom: 16px; padding: 16px 20px; border: 1px solid var(--border); border-radius: 12px; background: var(--bg-card); display: flex; gap: 12px; align-items: center; justify-content: space-between;">
+            <div>
+                <div style="font-weight: 600; color: var(--text-secondary);">Code de la salle</div>
+                <div id="room-code" style="font-size: 28px; letter-spacing: 6px; font-weight: 800;">------</div>
+            </div>
+            <button id="copy-btn" class="btn btn-outline">Copier</button>
+        </div>
+
+        <div class="card" style="padding: 16px 20px; border: 1px solid var(--border); border-radius: 12px; background: var(--bg-card);">
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px;">
+                <div>
+                    <div class="label">Hôte</div>
+                    <div id="host" class="value">(vous)</div>
+                </div>
+                <div>
+                    <div class="label">Jeu</div>
+                    <div id="game" class="value">--</div>
+                </div>
+                <div>
+                    <div class="label">Catégorie</div>
+                    <div id="category" class="value">--</div>
+                </div>
+                <div>
+                    <div class="label">Joueurs max</div>
+                    <div id="max-players" class="value">--</div>
+                </div>
+                <div>
+                    <div class="label">Manches</div>
+                    <div id="rounds" class="value">--</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card" style="margin-top: 16px; padding: 16px 20px; border: 1px solid var(--border); border-radius: 12px; background: var(--bg-card);">
+            <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 12px;">
+                <h3 style="margin: 0;">Joueurs</h3>
+                <span id="player-count" style="color: var(--text-secondary); font-size: 14px;">0 connecté(s)</span>
+            </div>
+            <ul id="player-list" style="list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 8px;"></ul>
+        </div>
+
+        <div style="display: flex; gap: 12px; margin-top: 20px;">
+            <button id="ready-btn" class="btn btn-outline" style="flex: 1;">Je suis prêt</button>
+            <button id="start-btn" class="btn btn-primary" style="flex: 1;">Démarrer la partie</button>
+        </div>
+    </div>
+
+    <footer class="footer">
+        <div class="container">
+            <p>© 2025 ArmoniK - Projet réalisé avec ❤️ par <a href="https://dyskolos.fr" target="_blank">Dyskolos</a>, Malsa, Xeax & Tatoune</a></p>
+        </div>
+    </footer>
+
+    <script>
+    // Récupérer les paramètres passés dans l'URL
+    const params = new URLSearchParams(window.location.search);
+    const code = params.get('code') || '------';
+    const host = params.get('host') || '(vous)';
+    const jeu = params.get('jeu') || '--';
+    const category = params.get('category') || '--';
+    const maxPlayers = params.get('max_players') || '--';
+    const maxRounds = params.get('max_rounds') || '--';
+
+    document.getElementById('room-code').textContent = code;
+    document.getElementById('host').textContent = host;
+    document.getElementById('game').textContent = jeu;
+    document.getElementById('category').textContent = category;
+    document.getElementById('max-players').textContent = maxPlayers;
+    document.getElementById('rounds').textContent = maxRounds;
+
+    // Copy code
+    document.getElementById('copy-btn').onclick = () => {
+        navigator.clipboard.writeText(code);
+        document.getElementById('copy-btn').textContent = 'Copié !';
+        setTimeout(() => document.getElementById('copy-btn').textContent = 'Copier', 1500);
+    };
+
+    // Placeholder de liste joueurs (à remplacer par WebSocket plus tard)
+    const playerList = document.getElementById('player-list');
+    const playerCount = document.getElementById('player-count');
+    const initialPlayers = host !== '(vous)' ? [host] : ['(vous)'];
+    renderPlayers(initialPlayers);
+
+    function renderPlayers(players) {
+        playerList.innerHTML = '';
+        players.forEach(p => {
+            const li = document.createElement('li');
+            li.style.padding = '10px';
+            li.style.border = '1px solid var(--border)';
+            li.style.borderRadius = '10px';
+            li.style.background = 'var(--bg)';
+            li.textContent = p;
+            playerList.appendChild(li);
+        });
+        playerCount.textContent = `${players.length} connecté(s)`;
+    }
+
+    // Boutons (à lier plus tard aux WebSockets)
+    document.getElementById('ready-btn').onclick = () => {
+        alert('Signal prêt (WebSocket à brancher)');
+    };
+    document.getElementById('start-btn').onclick = () => {
+        alert('Démarrer la partie (WebSocket à brancher)');
+    };
+    </script>
+</body>
+</html>
