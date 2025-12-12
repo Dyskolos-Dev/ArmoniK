@@ -1,6 +1,9 @@
 package main
 
-import "strings"
+import (
+	"math/rand"
+	"strings"
+)
 
 func normalizeString(s string) string {
 	s = strings.ToLower(s)
@@ -14,4 +17,19 @@ func normalizeString(s string) string {
 	}
 
 	return result
+}
+
+func LettreRandom(session *Session) {
+	char := "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
+	result := string(char[rand.Intn(26)])
+
+	for _, c := range session.LettreUse {
+		if c == result {
+			LettreRandom(session)
+			return
+		}
+	}
+
+	session.Lettre = result
+	session.LettreUse = append(session.LettreUse, result)
 }

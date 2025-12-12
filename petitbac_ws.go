@@ -123,12 +123,12 @@ func PetitBacWSHandler(w http.ResponseWriter, r *http.Request) {
 			votes := msg.Payload.(map[string]interface{})
 
 			for user, categories := range votes {
-				cats := categories.(map[string]interface{})
-				for category, vote := range cats {
+				cat := categories.(map[string]interface{})
+				for c, vote := range cat {
 					if vote.(bool) {
 						for _, p := range session.Joueurs {
 							if p.Username == user {
-								p.Votes[category] += 1
+								p.Votes[c] += 1
 								break
 							}
 						}
@@ -139,20 +139,21 @@ func PetitBacWSHandler(w http.ResponseWriter, r *http.Request) {
 			session.VoteRecu++
 
 			if session.VoteRecu == len(session.Joueurs) {
+				seuil := (len(session.Joueurs)*2 + 2) / 3
 				for _, p := range session.Joueurs {
-					if p.Votes["artiste"] >= 2 {
+					if p.Votes["artiste"] >= seuil {
 						p.Score += 10
 					}
-					if p.Votes["album"] >= 2 {
+					if p.Votes["album"] >= seuil {
 						p.Score += 10
 					}
-					if p.Votes["groupe"] >= 2 {
+					if p.Votes["groupe"] >= seuil {
 						p.Score += 10
 					}
-					if p.Votes["instrument"] >= 2 {
+					if p.Votes["instrument"] >= seuil {
 						p.Score += 10
 					}
-					if p.Votes["featuring"] >= 2 {
+					if p.Votes["featuring"] >= seuil {
 						p.Score += 10
 					}
 					p.Conn.WriteJSON(WSMessage{
