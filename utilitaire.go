@@ -1,10 +1,9 @@
 package main
 
 import (
+	"errors"
 	"math/rand"
 	"strings"
-	"errors"
-	"regexp"
 	"unicode"
 )
 
@@ -52,84 +51,91 @@ func CodeRandom() string {
 	return result
 }
 
-func checkMDP(password string) bool { 
+func checkMDP(password string) bool {
 	return len(password) >= 12
 }
 
-func checkDifficulte(password string) bool { 
-	var hasLower, hasUpper, hasDigit, hasSpecial bool 
+func checkDifficulte(password string) bool {
+	var hasLower, hasUpper, hasDigit, hasSpecial bool
 
-	for _, char := range password { 
-		switch { 
-		case char >= 'a' && char <= 'z' :
+	for _, char := range password {
+		switch {
+		case char >= 'a' && char <= 'z':
 			hasLower = true
-		case char >= 'A' && char <= 'Z' :
+		case char >= 'A' && char <= 'Z':
 			hasUpper = true
-		case char >= '0' && char <= '9' :
+		case char >= '0' && char <= '9':
 			hasDigit = true
 		case !unicode.IsLetter(char) && !unicode.IsDigit(char):
 			hasSpecial = true
 		}
 	}
-	count := 0 
-	if hasLower { count++ }
-	if hasUpper { count++ }
-	if hasDigit { count++ }
-	if hasSpecial { count++ }
+	count := 0
+	if hasLower {
+		count++
+	}
+	if hasUpper {
+		count++
+	}
+	if hasDigit {
+		count++
+	}
+	if hasSpecial {
+		count++
+	}
 	return count >= 3
 }
 
-func checkInfo(password, email, username string) bool { 
+func checkInfo(password, email, username string) bool {
 	passwordLower := strings.ToLower(password)
-
 	emailParts := strings.Split(email, "@")
-	if len(emailParts) > 0 { 
+	if len(emailParts) > 0 {
 		emailName := strings.ToLower(emailParts[0])
-		if len (emailName) >= 3 && strings.Contains(passwordLower, emailName) { 
+		if len(emailName) >= 3 && strings.Contains(passwordLower, emailName) {
 			return false
 		}
 	}
 	usernameLower := strings.ToLower(username)
-	if len(usernameLower) >= 3 && strings.Contains(passwordLower, usernameLower) { 
+	if len(usernameLower) >= 3 && strings.Contains(passwordLower, usernameLower) {
 		return false
 	}
-	return true 
+	return true
 }
 
-func checkSuite(password string) bool { 
+func checkSuite(password string) bool {
 	passwordLower := strings.ToLower(password)
 
-	for i := 0; i <= len(password)-4; i++ { 
-		if chiffreSuite(password[i:i+4]) { 
+	for i := 0; i <= len(password)-4; i++ {
+		if chiffreSuite(password[i : i+4]) {
 			return false
 		}
 	}
 
 	clavierSuite := []string{"azerty", "qwerty", "qsdfg", "wxcv"}
-	for _, suite := range clavierSuite { 
-		if strings.Contains(passwordLower, suite) { 
+	for _, suite := range clavierSuite {
+		if strings.Contains(passwordLower, suite) {
 			return false
 		}
 	}
 	return true
 }
 
-func chiffreSuite(s string) bool { 
-	if len(s) < 4 { 
+func chiffreSuite(s string) bool {
+	if len(s) < 4 {
 		return false
 	}
 
 	croissant := true
-	for i := 1; i < len(s); i++ { 
-		if s[i] != s[i-1]+1 { 
+	for i := 1; i < len(s); i++ {
+		if s[i] != s[i-1]+1 {
 			croissant = false
 			break
 		}
 	}
 
-	decroissant := true 
-	for i := 1; i < len(s); i++ { 
-		if s[i] != s[i-1]-1 { 
+	decroissant := true
+	for i := 1; i < len(s); i++ {
+		if s[i] != s[i-1]-1 {
 			decroissant = false
 			break
 		}
@@ -137,29 +143,29 @@ func chiffreSuite(s string) bool {
 	return croissant || decroissant
 }
 
-func checkRepetition(password string) bool { 
+func checkRepetition(password string) bool {
 	count := 1
-	for i := 1; i < len(password); i++ { 
-		if password[i] == password[i-1] { 
-			count ++
-			if count >= 4 { 
+	for i := 1; i < len(password); i++ {
+		if password[i] == password[i-1] {
+			count++
+			if count >= 4 {
 				return false
 			}
-		} else { 
+		} else {
 			count = 1
 		}
 	}
 	return true
 }
 
-func checkCommun(password string) bool { 
+func checkCommun(password string) bool {
 	passwordLower := strings.ToLower(password)
 
 	commun := []string{
-		"Motdepasse", "password", "compte", "teste", "jeux", "mdp"
+		"Motdepasse", "password", "compte", "teste", "jeux", "mdp",
 	}
-	for _, mots := range commun { 
-		if strings.Contains(passwordLower, mots) { 
+	for _, mots := range commun {
+		if strings.Contains(passwordLower, mots) {
 			return false
 		}
 	}

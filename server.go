@@ -116,6 +116,10 @@ func RegisterHandler(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "❌ Cet email est déjà utilisé", http.StatusBadRequest)
 		return
 	}
+	if err := ValidatePasswordCNIL(user.Password, user.Email, user.Username); err != nil {
+		http.Error(w, "❌ "+err.Error(), http.StatusBadRequest)
+		return
+	}
 
 	hashedPassword, err := bcrypt.GenerateFromPassword([]byte(user.Password), bcrypt.DefaultCost)
 	if err != nil {
