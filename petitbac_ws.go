@@ -16,7 +16,7 @@ type Joueur struct {
 	Username string
 	Conn     *websocket.Conn
 	Reponses map[string]string
-	Votes    map[string]int // c le nb de vote recu par catégorie
+	Votes    map[string]int
 	Score    int
 }
 
