@@ -21,12 +21,13 @@ type Joueur struct {
 }
 
 type Session struct {
-	RoomID      string
-	Joueurs     []*Joueur
-	Lettre      string
-	LettreUse   []string
-	ReponseRecu int
-	VoteRecu    int
+	RoomID           string
+	Joueurs          []*Joueur
+	Lettre           string
+	LettreUse        []string
+	ReponseRecu      int
+	VoteRecu         int
+	ProchainRoundCpt int
 }
 
 func PetitBacWSHandler(w http.ResponseWriter, r *http.Request) {
@@ -56,7 +57,8 @@ func PetitBacWSHandler(w http.ResponseWriter, r *http.Request) {
 
 	if code != "" {
 		sessionID = code
-		session, exists := petitBacRooms[code]
+		var exists bool
+		session, exists = petitBacRooms[code]
 		if !exists {
 			session = &Session{
 				RoomID:      code,
@@ -193,18 +195,33 @@ func PetitBacWSHandler(w http.ResponseWriter, r *http.Request) {
 			}
 
 		} else if msg.Type == "next_round" {
-			session.ReponseRecu = 0
-			session.VoteRecu = 0
-			for _, p := range session.Joueurs {
-				p.Reponses = make(map[string]string)
-				p.Votes = make(map[string]int)
-			}
-			LettreRandom(session)
+			session.ProchainRoundCpt++
 
-			conn.WriteJSON(WSMessage{
-				Type:    "game_started",
-				Payload: map[string]string{"lettre": session.Lettre},
-			})
+			if session.ProchainRoundCpt == len(session.Joueurs) {
+				session.ReponseRecu = 0
+				session.VoteRecu = 0
+				session.ProchainRoundCpt = 0
+				for _, p := range session.Joueurs {
+					p.Reponses = make(map[string]string)
+					p.Votes = make(map[string]int)
+				}
+				LettreRandom(session)
+
+				for _, j := range session.Joueurs {
+					j.Conn.WriteJSON(WSMessage{
+						Type:    "game_started",
+						Payload: map[string]string{"lettre": session.Lettre},
+					})
+				}
+			} else {
+				conn.WriteJSON(WSMessage{
+					Type: "waiting_next_round",
+					Payload: map[string]interface{}{
+						"ready": session.ProchainRoundCpt,
+						"total": len(session.Joueurs),
+					},
+				})
+			}
 		}
 	}
 

@@ -81,14 +81,24 @@
         
         // Connexion WebSocket avec le code
         const wsUrl = code ? "ws://" + location.host + "/ws/petitbac?code=" + code : "ws://" + location.host + "/ws/petitbac";
+        console.log("Connexion WebSocket à:", wsUrl);
         ws = new WebSocket(wsUrl);
         
-        ws.onopen = () => send("start_game", {});
+        ws.onopen = () => {
+            console.log("WebSocket connecté !");
+        };
+        
+        ws.onerror = (error) => {
+            console.error("Erreur WebSocket:", error);
+        };
+        
+        // Pas besoin d'envoyer start_game, le backend envoie automatiquement la lettre
         ws.onmessage = (e) => {
             const msg = JSON.parse(e.data);
             console.log("Message reçu:", msg);
             if (msg.type === "game_started") {
                 console.log("Lettre reçue:", msg.payload.lettre);
+                console.log("Changement vers answer-phase");
                 document.getElementById("current-letter").textContent = msg.payload.lettre;
                 document.getElementById("answer-form").reset();
                 show("answer-phase");
@@ -107,6 +117,9 @@
                 show("vote-phase");
             } else if (msg.type === "game_result") {
                 document.getElementById("results-container").innerHTML = `<h3>Votre score: ${msg.payload.score} points</h3>`;
+                show("results-phase");
+            } else if (msg.type === "waiting_next_round") {
+                document.getElementById("results-container").innerHTML = `<h3>Votre score: ${msg.payload.score || 0} points</h3><p>En attente des autres joueurs... (${msg.payload.ready}/${msg.payload.total})</p>`;
                 show("results-phase");
             }
         };
