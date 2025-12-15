@@ -95,7 +95,6 @@ fetch('/api/categories')
         document.getElementById('category-select').innerHTML = '<option value="">Erreur de chargement</option>';
     });
 
-// Masquer la catégorie pour Petit Bac
 const jeuSelect = document.querySelector('select[name="jeu"]');
 const categoryGroup = document.getElementById('category-group');
 const categorySelect = document.getElementById('category-select');
@@ -132,7 +131,6 @@ document.getElementById('createRoomForm').addEventListener('submit', async (e) =
         
         const data = await response.json();
             
-            // Rediriger vers le lobby avec les infos choisies
             const params = new URLSearchParams({
                 code: data.code,
                 host: data.host || '(vous)',

@@ -75,11 +75,9 @@
             document.getElementById(id).style.display = "block";
         };
 
-        // Récupérer le code de la room depuis l'URL
         const params = new URLSearchParams(window.location.search);
         const code = params.get('code') || '';
         
-        // Connexion WebSocket avec le code
         const wsUrl = code ? "ws://" + location.host + "/ws/petitbac?code=" + code : "ws://" + location.host + "/ws/petitbac";
         console.log("Connexion WebSocket à:", wsUrl);
         ws = new WebSocket(wsUrl);
@@ -92,7 +90,6 @@
             console.error("Erreur WebSocket:", error);
         };
         
-        // Pas besoin d'envoyer start_game, le backend envoie automatiquement la lettre
         ws.onmessage = (e) => {
             const msg = JSON.parse(e.data);
             console.log("Message reçu:", msg);

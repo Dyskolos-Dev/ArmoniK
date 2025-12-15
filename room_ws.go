@@ -21,7 +21,7 @@ type Room struct {
 	Code         string
 	Participants *[]Participant
 	Host         string
-	Jeu          string // Ajout du champ Jeu
+	Jeu          string
 }
 
 func RoomWSHandler(w http.ResponseWriter, r *http.Request) {

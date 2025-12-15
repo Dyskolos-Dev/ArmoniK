@@ -28,6 +28,8 @@ type Session struct {
 	ReponseRecu      int
 	VoteRecu         int
 	ProchainRoundCpt int
+	MaxRounds        int
+	CurrentRound     int
 }
 
 func PetitBacWSHandler(w http.ResponseWriter, r *http.Request) {
@@ -61,12 +63,14 @@ func PetitBacWSHandler(w http.ResponseWriter, r *http.Request) {
 		session, exists = petitBacRooms[code]
 		if !exists {
 			session = &Session{
-				RoomID:      code,
-				Joueurs:     []*Joueur{},
-				Lettre:      "",
-				LettreUse:   []string{},
-				ReponseRecu: 0,
-				VoteRecu:    0,
+				RoomID:       code,
+				Joueurs:      []*Joueur{},
+				Lettre:       "",
+				LettreUse:    []string{},
+				ReponseRecu:  0,
+				VoteRecu:     0,
+				MaxRounds:    5,
+				CurrentRound: 1,
 			}
 			LettreRandom(session)
 			petitBacRooms[code] = session
@@ -75,12 +79,14 @@ func PetitBacWSHandler(w http.ResponseWriter, r *http.Request) {
 	} else {
 		sessionID = uuid.New().String()
 		session = &Session{
-			RoomID:      sessionID,
-			Joueurs:     []*Joueur{joueur},
-			Lettre:      "",
-			LettreUse:   []string{},
-			ReponseRecu: 0,
-			VoteRecu:    0,
+			RoomID:       sessionID,
+			Joueurs:      []*Joueur{joueur},
+			Lettre:       "",
+			LettreUse:    []string{},
+			ReponseRecu:  0,
+			VoteRecu:     0,
+			MaxRounds:    5,
+			CurrentRound: 1,
 		}
 		LettreRandom(session)
 		petitBacRooms[sessionID] = session
@@ -198,20 +204,67 @@ func PetitBacWSHandler(w http.ResponseWriter, r *http.Request) {
 			session.ProchainRoundCpt++
 
 			if session.ProchainRoundCpt == len(session.Joueurs) {
-				session.ReponseRecu = 0
-				session.VoteRecu = 0
-				session.ProchainRoundCpt = 0
-				for _, p := range session.Joueurs {
-					p.Reponses = make(map[string]string)
-					p.Votes = make(map[string]int)
-				}
-				LettreRandom(session)
+				session.CurrentRound++
 
-				for _, j := range session.Joueurs {
-					j.Conn.WriteJSON(WSMessage{
-						Type:    "game_started",
-						Payload: map[string]string{"lettre": session.Lettre},
-					})
+				// Vérifier si c'est la dernière manche
+				if session.CurrentRound > session.MaxRounds {
+					// Scoreboard final
+					type PlayerScore struct {
+						Username string `json:"username"`
+						Score    int    `json:"score"`
+						Rank     int    `json:"rank"`
+					}
+
+					scores := []PlayerScore{}
+					for _, p := range session.Joueurs {
+						scores = append(scores, PlayerScore{
+							Username: p.Username,
+							Score:    p.Score,
+						})
+					}
+
+					// Trier par score décroissant
+					for i := 0; i < len(scores); i++ {
+						for j := i + 1; j < len(scores); j++ {
+							if scores[j].Score > scores[i].Score {
+								scores[i], scores[j] = scores[j], scores[i]
+							}
+						}
+					}
+
+					// Assigner les rangs
+					for i := range scores {
+						scores[i].Rank = i + 1
+					}
+
+					// Envoyer le scoreboard final à tous
+					for _, j := range session.Joueurs {
+						j.Conn.WriteJSON(WSMessage{
+							Type:    "final_scoreboard",
+							Payload: map[string]interface{}{"scoreboard": scores},
+						})
+					}
+				} else {
+					// Continuer avec une nouvelle manche
+					session.ReponseRecu = 0
+					session.VoteRecu = 0
+					session.ProchainRoundCpt = 0
+					for _, p := range session.Joueurs {
+						p.Reponses = make(map[string]string)
+						p.Votes = make(map[string]int)
+					}
+					LettreRandom(session)
+
+					for _, j := range session.Joueurs {
+						j.Conn.WriteJSON(WSMessage{
+							Type: "game_started",
+							Payload: map[string]string{
+								"lettre": session.Lettre,
+								"round":  string(rune(session.CurrentRound + '0')),
+								"total":  string(rune(session.MaxRounds + '0')),
+							},
+						})
+					}
 				}
 			} else {
 				conn.WriteJSON(WSMessage{

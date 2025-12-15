@@ -106,8 +106,7 @@
             console.log("Players:", players, "Host:", hostUsername);
             renderPlayers(players, hostUsername);
             
-            // Activer le bouton start seulement pour le host
-            const currentUser = players[players.length - 1]; // Dernière personne connectée = vous
+            const currentUser = players[players.length - 1];
             if (currentUser === hostUsername) {
                 document.getElementById('start-btn').disabled = false;
                 document.getElementById('start-btn').textContent = '🚀 Démarrer la partie';
