@@ -3,6 +3,7 @@ package main
 import (
 	"log"
 	"net/http"
+	"sort"
 
 	"github.com/google/uuid"
 	"github.com/gorilla/websocket"
@@ -211,6 +212,10 @@ func PetitBacWSHandler(w http.ResponseWriter, r *http.Request) {
 					})
 				}
 
+				sort.Slice(scoreboard, func(i, j int) bool {
+					return scoreboard[i]["score"].(int) > scoreboard[j]["score"].(int)
+				})
+
 				for _, p := range session.Joueurs {
 					p.Conn.WriteJSON(WSMessage{
 						Type: "game_result",
@@ -234,6 +239,11 @@ func PetitBacWSHandler(w http.ResponseWriter, r *http.Request) {
 							"score":    p.Score,
 						})
 					}
+
+					// Trier le scoreboard par score décroissant
+					sort.Slice(scoreboard, func(i, j int) bool {
+						return scoreboard[i]["score"].(int) > scoreboard[j]["score"].(int)
+					})
 
 					for _, j := range session.Joueurs {
 						j.Conn.WriteJSON(WSMessage{

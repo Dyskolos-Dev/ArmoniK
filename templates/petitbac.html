@@ -127,7 +127,6 @@
                 document.getElementById("results-container").innerHTML = `<h3>Votre score: ${msg.payload.score} points</h3>`;
                 
                 const scoreboard = msg.payload.scoreboard || [];
-                scoreboard.sort((a, b) => b.score - a.score);
                 
                 let scoreboardHTML = '<div class="scoreboard">';
                 scoreboard.forEach((player, index) => {
@@ -150,7 +149,6 @@
                 show("results-phase");
             } else if (msg.type === "game_ended") {
                 const scoreboard = msg.payload.scoreboard || [];
-                scoreboard.sort((a, b) => b.score - a.score);
                 
                 let scoreboardHTML = '<div class="scoreboard">';
                 scoreboard.forEach((player, index) => {
