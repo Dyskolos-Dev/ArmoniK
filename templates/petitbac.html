@@ -60,8 +60,14 @@
             </div>
 
             <div id="results-phase" class="phase" style="display: none;">
-                <h2>Résultats</h2>
+                <h2>Résultats de la manche</h2>
                 <div id="results-container"></div>
+                
+                <div id="scoreboard-container">
+                    <h2>🏆 Classement général 🏆</h2>
+                    <div id="scoreboard-list"></div>
+                </div>
+                
                 <button id="next-round-btn" class="submit-btn">Manche suivante</button>
             </div>
         </div>
@@ -113,7 +119,29 @@
                 });
                 show("vote-phase");
             } else if (msg.type === "game_result") {
+                // Afficher le score personnel
                 document.getElementById("results-container").innerHTML = `<h3>Votre score: ${msg.payload.score} points</h3>`;
+                
+                // Afficher le scoreboard
+                const scoreboard = msg.payload.scoreboard || [];
+                // Trier par score décroissant
+                scoreboard.sort((a, b) => b.score - a.score);
+                
+                let scoreboardHTML = '<div class="scoreboard">';
+                scoreboard.forEach((player, index) => {
+                    const medal = index === 0 ? '🥇' : index === 1 ? '🥈' : index === 2 ? '🥉' : '';
+                    const rank = index + 1;
+                    scoreboardHTML += `
+                        <div class="scoreboard-item ${index < 3 ? 'top-player' : ''}">
+                            <span class="rank">${medal || rank + '.'}</span>
+                            <span class="player-name">${player.username}</span>
+                            <span class="player-score">${player.score} pts</span>
+                        </div>
+                    `;
+                });
+                scoreboardHTML += '</div>';
+                document.getElementById("scoreboard-list").innerHTML = scoreboardHTML;
+                
                 show("results-phase");
             } else if (msg.type === "waiting_next_round") {
                 document.getElementById("results-container").innerHTML = `<h3>Votre score: ${msg.payload.score || 0} points</h3><p>En attente des autres joueurs... (${msg.payload.ready}/${msg.payload.total})</p>`;

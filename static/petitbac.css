@@ -169,20 +169,72 @@ h1 {
     margin-bottom: 24px;
 }
 
-/* Phase d'attente */
-#waiting-phase .letter-display,
-#waiting-players-phase .letter-display {
-    font-size: 24px;
-    font-weight: 600;
-    color: var(--text-secondary);
-    animation: pulse 2s ease-in-out infinite;
+/* Scoreboard */
+#scoreboard-container {
+    margin-top: 40px;
+    padding: 24px;
+    background: var(--bg-tertiary);
+    border-radius: var(--radius-lg);
 }
 
-@keyframes pulse {
-    0%, 100% {
-        opacity: 1;
-    }
-    50% {
-        opacity: 0.5;
-    }
+#scoreboard-container h2 {
+    color: var(--text-primary);
+    text-align: center;
+    margin-bottom: 24px;
+    font-size: 28px;
+    font-weight: 800;
 }
+
+.scoreboard {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.scoreboard-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 24px;
+    background: var(--bg-secondary);
+    border: 2px solid rgba(255, 255, 255, 0.1);
+    border-radius: var(--radius-md);
+    transition: var(--transition);
+}
+
+.scoreboard-item:hover {
+    border-color: var(--primary);
+    transform: translateX(4px);
+}
+
+.scoreboard-item.top-player {
+    background: linear-gradient(135deg, rgba(29, 185, 84, 0.2) 0%, rgba(29, 185, 84, 0.05) 100%);
+    border-color: var(--primary);
+}
+
+.scoreboard-item .rank {
+    font-size: 24px;
+    font-weight: 800;
+    min-width: 50px;
+    text-align: center;
+    color: var(--text-secondary);
+}
+
+.scoreboard-item.top-player .rank {
+    font-size: 32px;
+}
+
+.scoreboard-item .player-name {
+    flex: 1;
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--text-primary);
+    padding: 0 16px;
+}
+
+.scoreboard-item .player-score {
+    font-size: 24px;
+    font-weight: 800;
+    color: var(--primary);
+}
+
