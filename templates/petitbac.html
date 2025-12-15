@@ -11,6 +11,7 @@
     <div class="game-wrapper">
         <div class="game-content">
             <h1>🎵 Petit Bac Musical 🎵</h1>
+            <div id="round-indicator" style="display: none; text-align: center; margin-bottom: 20px; font-size: 18px; font-weight: 600; color: var(--primary);"></div>
             
             <div id="waiting-phase" class="phase">
                 <div class="letter-display">En attente du démarrage...</div>
@@ -70,6 +71,15 @@
                 
                 <button id="next-round-btn" class="submit-btn">Manche suivante</button>
             </div>
+
+            <div id="game-ended-phase" class="phase" style="display: none;">
+                <h2>🏆 Fin de la partie 🏆</h2>
+                <div id="final-scoreboard-container">
+                    <h2>Classement final</h2>
+                    <div id="final-scoreboard-list"></div>
+                </div>
+                <button id="back-home-btn" class="submit-btn" onclick="window.location.href='/home'">Retour à l'accueil</button>
+            </div>
         </div>
     </div>
 
@@ -85,25 +95,20 @@
         const code = params.get('code') || '';
         
         const wsUrl = code ? "ws://" + location.host + "/ws/petitbac?code=" + code : "ws://" + location.host + "/ws/petitbac";
-        console.log("Connexion WebSocket à:", wsUrl);
         ws = new WebSocket(wsUrl);
-        
-        ws.onopen = () => {
-            console.log("WebSocket connecté !");
-        };
-        
-        ws.onerror = (error) => {
-            console.error("Erreur WebSocket:", error);
-        };
         
         ws.onmessage = (e) => {
             const msg = JSON.parse(e.data);
-            console.log("Message reçu:", msg);
             if (msg.type === "game_started") {
-                console.log("Lettre reçue:", msg.payload.lettre);
-                console.log("Changement vers answer-phase");
                 document.getElementById("current-letter").textContent = msg.payload.lettre;
                 document.getElementById("answer-form").reset();
+                
+                if (msg.payload.manche_actuelle && msg.payload.nb_manche) {
+                    const roundIndicator = document.getElementById("round-indicator");
+                    roundIndicator.textContent = `Manche ${msg.payload.manche_actuelle} / ${msg.payload.nb_manche}`;
+                    roundIndicator.style.display = "block";
+                }
+                
                 show("answer-phase");
             } else if (msg.type === "votephase") {
                 const container = document.getElementById("vote-container");
@@ -119,12 +124,9 @@
                 });
                 show("vote-phase");
             } else if (msg.type === "game_result") {
-                // Afficher le score personnel
                 document.getElementById("results-container").innerHTML = `<h3>Votre score: ${msg.payload.score} points</h3>`;
                 
-                // Afficher le scoreboard
                 const scoreboard = msg.payload.scoreboard || [];
-                // Trier par score décroissant
                 scoreboard.sort((a, b) => b.score - a.score);
                 
                 let scoreboardHTML = '<div class="scoreboard">';
@@ -146,6 +148,26 @@
             } else if (msg.type === "waiting_next_round") {
                 document.getElementById("results-container").innerHTML = `<h3>Votre score: ${msg.payload.score || 0} points</h3><p>En attente des autres joueurs... (${msg.payload.ready}/${msg.payload.total})</p>`;
                 show("results-phase");
+            } else if (msg.type === "game_ended") {
+                const scoreboard = msg.payload.scoreboard || [];
+                scoreboard.sort((a, b) => b.score - a.score);
+                
+                let scoreboardHTML = '<div class="scoreboard">';
+                scoreboard.forEach((player, index) => {
+                    const medal = index === 0 ? '🥇' : index === 1 ? '🥈' : index === 2 ? '🥉' : '';
+                    const rank = index + 1;
+                    scoreboardHTML += `
+                        <div class="scoreboard-item ${index < 3 ? 'top-player' : ''}">
+                            <span class="rank">${medal || rank + '.'}</span>
+                            <span class="player-name">${player.username}</span>
+                            <span class="player-score">${player.score} pts</span>
+                        </div>
+                    `;
+                });
+                scoreboardHTML += '</div>';
+                document.getElementById("final-scoreboard-list").innerHTML = scoreboardHTML;
+                document.getElementById("round-indicator").style.display = "none";
+                show("game-ended-phase");
             }
         };
 

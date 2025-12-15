@@ -238,3 +238,36 @@ h1 {
     color: var(--primary);
 }
 
+/* Phase de fin de jeu */
+#game-ended-phase h2 {
+    color: var(--primary);
+    text-align: center;
+    font-size: 36px;
+    font-weight: 900;
+    margin-bottom: 32px;
+    text-shadow: 0 0 20px rgba(29, 185, 84, 0.5);
+}
+
+#final-scoreboard-container {
+    padding: 24px;
+    background: var(--bg-tertiary);
+    border-radius: var(--radius-lg);
+    margin-bottom: 24px;
+}
+
+#final-scoreboard-container h2 {
+    color: var(--text-primary);
+    text-align: center;
+    margin-bottom: 24px;
+    font-size: 28px;
+    font-weight: 800;
+}
+
+#back-home-btn {
+    background: var(--bg-tertiary);
+    border: 2px solid var(--primary);
+}
+
+#back-home-btn:hover {
+    background: var(--primary);
+}

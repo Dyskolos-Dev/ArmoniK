@@ -41,7 +41,8 @@ func InitDB() {
 	CREATE TABLE IF NOT EXISTS rooms (
 		code TEXT PRIMARY KEY,
 		hostname TEXT NOT NULL,
-		jeu TEXT NOT NULL
+		jeu TEXT NOT NULL,
+		max_rounds INTEGER DEFAULT 10
 	);`
 
 	_, err = DB.Exec(createRoomTable)

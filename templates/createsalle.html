@@ -91,7 +91,6 @@ fetch('/api/categories')
         });
     })
     .catch(err => {
-        console.error('Erreur chargement catégories:', err);
         document.getElementById('category-select').innerHTML = '<option value="">Erreur de chargement</option>';
     });
 

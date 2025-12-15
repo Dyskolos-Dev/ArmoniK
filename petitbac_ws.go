@@ -28,6 +28,8 @@ type Session struct {
 	ReponseRecu      int
 	VoteRecu         int
 	ProchainRoundCpt int
+	NbManche         int
+	MancheActuelle   int
 }
 
 func PetitBacWSHandler(w http.ResponseWriter, r *http.Request) {
@@ -60,13 +62,20 @@ func PetitBacWSHandler(w http.ResponseWriter, r *http.Request) {
 		var exists bool
 		session, exists = petitBacRooms[code]
 		if !exists {
+			maxRounds := 3
+			err := DB.QueryRow(`SELECT max_rounds FROM rooms WHERE code = ?`, code).Scan(&maxRounds)
+			if err != nil {
+				maxRounds = 3
+			}
 			session = &Session{
-				RoomID:      code,
-				Joueurs:     []*Joueur{},
-				Lettre:      "",
-				LettreUse:   []string{},
-				ReponseRecu: 0,
-				VoteRecu:    0,
+				RoomID:         code,
+				Joueurs:        []*Joueur{},
+				Lettre:         "",
+				LettreUse:      []string{},
+				ReponseRecu:    0,
+				VoteRecu:       0,
+				NbManche:       maxRounds,
+				MancheActuelle: 1,
 			}
 			LettreRandom(session)
 			petitBacRooms[code] = session
@@ -75,12 +84,14 @@ func PetitBacWSHandler(w http.ResponseWriter, r *http.Request) {
 	} else {
 		sessionID = uuid.New().String()
 		session = &Session{
-			RoomID:      sessionID,
-			Joueurs:     []*Joueur{joueur},
-			Lettre:      "",
-			LettreUse:   []string{},
-			ReponseRecu: 0,
-			VoteRecu:    0,
+			RoomID:         sessionID,
+			Joueurs:        []*Joueur{joueur},
+			Lettre:         "",
+			LettreUse:      []string{},
+			ReponseRecu:    0,
+			VoteRecu:       0,
+			NbManche:       3,
+			MancheActuelle: 1,
 		}
 		LettreRandom(session)
 		petitBacRooms[sessionID] = session
@@ -90,8 +101,12 @@ func PetitBacWSHandler(w http.ResponseWriter, r *http.Request) {
 
 	for _, j := range session.Joueurs {
 		j.Conn.WriteJSON(WSMessage{
-			Type:    "game_started",
-			Payload: map[string]string{"lettre": session.Lettre},
+			Type: "game_started",
+			Payload: map[string]interface{}{
+				"lettre":          session.Lettre,
+				"manche_actuelle": session.MancheActuelle,
+				"nb_manche":       session.NbManche,
+			},
 		})
 	}
 
@@ -188,8 +203,6 @@ func PetitBacWSHandler(w http.ResponseWriter, r *http.Request) {
 						p.Score += 10
 					}
 				}
-
-				// Créer le scoreboard avec tous les joueurs
 				scoreboard := make([]map[string]interface{}, 0)
 				for _, p := range session.Joueurs {
 					scoreboard = append(scoreboard, map[string]interface{}{
@@ -198,7 +211,6 @@ func PetitBacWSHandler(w http.ResponseWriter, r *http.Request) {
 					})
 				}
 
-				// Envoyer le scoreboard à tous les joueurs
 				for _, p := range session.Joueurs {
 					p.Conn.WriteJSON(WSMessage{
 						Type: "game_result",
@@ -214,20 +226,44 @@ func PetitBacWSHandler(w http.ResponseWriter, r *http.Request) {
 			session.ProchainRoundCpt++
 
 			if session.ProchainRoundCpt == len(session.Joueurs) {
-				session.ReponseRecu = 0
-				session.VoteRecu = 0
-				session.ProchainRoundCpt = 0
-				for _, p := range session.Joueurs {
-					p.Reponses = make(map[string]string)
-					p.Votes = make(map[string]int)
-				}
-				LettreRandom(session)
+				if session.MancheActuelle >= session.NbManche {
+					scoreboard := make([]map[string]interface{}, 0)
+					for _, p := range session.Joueurs {
+						scoreboard = append(scoreboard, map[string]interface{}{
+							"username": p.Username,
+							"score":    p.Score,
+						})
+					}
 
-				for _, j := range session.Joueurs {
-					j.Conn.WriteJSON(WSMessage{
-						Type:    "game_started",
-						Payload: map[string]string{"lettre": session.Lettre},
-					})
+					for _, j := range session.Joueurs {
+						j.Conn.WriteJSON(WSMessage{
+							Type: "game_ended",
+							Payload: map[string]interface{}{
+								"scoreboard": scoreboard,
+							},
+						})
+					}
+				} else {
+					session.MancheActuelle++
+					session.ReponseRecu = 0
+					session.VoteRecu = 0
+					session.ProchainRoundCpt = 0
+					for _, p := range session.Joueurs {
+						p.Reponses = make(map[string]string)
+						p.Votes = make(map[string]int)
+					}
+					LettreRandom(session)
+
+					for _, j := range session.Joueurs {
+						j.Conn.WriteJSON(WSMessage{
+							Type: "game_started",
+							Payload: map[string]interface{}{
+								"lettre":          session.Lettre,
+								"manche_actuelle": session.MancheActuelle,
+								"nb_manche":       session.NbManche,
+							},
+						})
+					}
 				}
 			} else {
 				conn.WriteJSON(WSMessage{

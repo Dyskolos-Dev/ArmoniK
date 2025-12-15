@@ -58,7 +58,7 @@ func CreateRoomHandler(w http.ResponseWriter, r *http.Request) {
 
 	code := CodeRandom()
 
-	_, err = DB.Exec(`INSERT INTO rooms (code, hostname, jeu) VALUES (?, ?, ?)`, code, username, jeu)
+	_, err = DB.Exec(`INSERT INTO rooms (code, hostname, jeu, max_rounds) VALUES (?, ?, ?, ?)`, code, username, jeu, maxRounds)
 	if err != nil {
 		http.Error(w, "Erreur création room", http.StatusInternalServerError)
 		return

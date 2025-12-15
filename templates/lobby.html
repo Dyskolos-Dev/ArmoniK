@@ -89,7 +89,6 @@
 
     ws.onmessage = (event) => {
         const msg = JSON.parse(event.data);
-        console.log("Message reçu:", msg);
 
         if (msg.type === 'room_info') {
             const hostName = msg.payload.host;
@@ -103,7 +102,6 @@
         if (msg.type === 'player_list') {
             const players = msg.payload.players;
             const hostUsername = msg.payload.host_username;
-            console.log("Players:", players, "Host:", hostUsername);
             renderPlayers(players, hostUsername);
             
             const currentUser = players[players.length - 1];
