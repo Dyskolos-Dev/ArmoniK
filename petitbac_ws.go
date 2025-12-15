@@ -240,7 +240,6 @@ func PetitBacWSHandler(w http.ResponseWriter, r *http.Request) {
 						})
 					}
 
-					// Trier le scoreboard par score décroissant
 					sort.Slice(scoreboard, func(i, j int) bool {
 						return scoreboard[i]["score"].(int) > scoreboard[j]["score"].(int)
 					})

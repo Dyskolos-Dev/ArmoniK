@@ -3,9 +3,7 @@ package main
 import (
 	"database/sql"
 	"log"
-	"math/rand"
 	"net/http"
-	"time"
 
 	_ "github.com/mattn/go-sqlite3"
 )
@@ -67,7 +65,6 @@ func InitDB() {
 }
 
 func main() {
-	rand.Seed(time.Now().UnixNano())
 	InitDB()
 	defer DB.Close()
 
