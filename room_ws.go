@@ -23,6 +23,8 @@ type Room struct {
 	Host         string
 	Jeu          string
 	Category     string
+	MaxPlayers   int
+	MaxRounds    int
 }
 
 func RoomWSHandler(w http.ResponseWriter, r *http.Request) {
@@ -48,8 +50,10 @@ func RoomWSHandler(w http.ResponseWriter, r *http.Request) {
 	var UsernameHost string
 	var jeu string
 	var category string
+	var maxPlayers int
+	var maxRounds int
 
-	err = DB.QueryRow(`SELECT hostname, jeu, category FROM rooms WHERE code = ?;`, code).Scan(&UsernameHost, &jeu, &category)
+	err = DB.QueryRow(`SELECT hostname, jeu, category, max_players, max_rounds FROM rooms WHERE code = ?;`, code).Scan(&UsernameHost, &jeu, &category, &maxPlayers, &maxRounds)
 	if err != nil {
 		conn.WriteJSON(WSMessage{Type: "error", Payload: "Room introuvable"})
 		return
@@ -77,6 +81,8 @@ func RoomWSHandler(w http.ResponseWriter, r *http.Request) {
 			Host:         UsernameHost,
 			Jeu:          jeu,
 			Category:     category,
+			MaxPlayers:   maxPlayers,
+			MaxRounds:    maxRounds,
 		}
 		activeRooms[code] = room
 	}
@@ -87,6 +93,18 @@ func RoomWSHandler(w http.ResponseWriter, r *http.Request) {
 		usernames = append(usernames, participant.Username)
 	}
 	for _, participant := range *room.Participants {
+		// Envoyer les infos de la room
+		participant.Conn.WriteJSON(WSMessage{
+			Type: "room_info",
+			Payload: map[string]interface{}{
+				"host":        UsernameHost,
+				"jeu":         room.Jeu,
+				"category":    room.Category,
+				"max_players": room.MaxPlayers,
+				"max_rounds":  room.MaxRounds,
+			},
+		})
+		// Envoyer la liste des joueurs
 		participant.Conn.WriteJSON(WSMessage{
 			Type: "player_list",
 			Payload: map[string]interface{}{

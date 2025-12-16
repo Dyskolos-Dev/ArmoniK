@@ -61,6 +61,18 @@ func InitDB() {
 		log.Fatal(err)
 	}
 
+	// Migration: Ajouter la colonne category si elle n'existe pas
+	_, err = DB.Exec(`ALTER TABLE rooms ADD COLUMN category TEXT;`)
+	if err != nil {
+		// Ignore l'erreur si la colonne existe déjà
+	}
+
+	// Migration: Ajouter la colonne max_players si elle n'existe pas
+	_, err = DB.Exec(`ALTER TABLE rooms ADD COLUMN max_players INTEGER DEFAULT 2;`)
+	if err != nil {
+		// Ignore l'erreur si la colonne existe déjà
+	}
+
 	log.Println("✅ Base de données initialisée")
 }
 
