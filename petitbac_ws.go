@@ -116,7 +116,6 @@ func PetitBacWSHandler(w http.ResponseWriter, r *http.Request) {
 		if conn.ReadJSON(&msg) != nil {
 			break
 		}
-
 		if msg.Type == "start_game" {
 			for _, j := range session.Joueurs {
 				j.Conn.WriteJSON(WSMessage{
@@ -124,7 +123,6 @@ func PetitBacWSHandler(w http.ResponseWriter, r *http.Request) {
 					Payload: map[string]string{"lettre": session.Lettre},
 				})
 			}
-
 		} else if msg.Type == "submit_answer" {
 			data := msg.Payload.(map[string]interface{})
 
@@ -164,9 +162,7 @@ func PetitBacWSHandler(w http.ResponseWriter, r *http.Request) {
 					},
 				})
 			}
-
 		} else if msg.Type == "vote_answer" {
-
 			votes := msg.Payload.(map[string]interface{})
 
 			for user, categories := range votes {
@@ -182,10 +178,8 @@ func PetitBacWSHandler(w http.ResponseWriter, r *http.Request) {
 					}
 				}
 			}
-
 			session.VoteRecu++
-
-			if session.VoteRecu == len(session.Joueurs) {
+			if session.VoteRecu >= 1 {
 				seuil := (len(session.Joueurs)*2 + 2) / 3
 				for _, p := range session.Joueurs {
 					if p.Votes["artiste"] >= seuil {
@@ -229,7 +223,6 @@ func PetitBacWSHandler(w http.ResponseWriter, r *http.Request) {
 
 		} else if msg.Type == "next_round" {
 			session.ProchainRoundCpt++
-
 			if session.ProchainRoundCpt == len(session.Joueurs) {
 				if session.MancheActuelle >= session.NbManche {
 					scoreboard := make([]map[string]interface{}, 0)
