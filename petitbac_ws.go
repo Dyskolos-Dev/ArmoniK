@@ -141,7 +141,7 @@ func PetitBacWSHandler(w http.ResponseWriter, r *http.Request) {
 			joueur.Reponses["featuring"] = featuring
 			session.ReponseRecu++
 
-			if session.ReponseRecu == len(session.Joueurs) {
+			if session.ReponseRecu >= 1 {
 				reponses := make(map[string]map[string]string)
 				for _, p := range session.Joueurs {
 					reponses[p.Username] = p.Reponses
