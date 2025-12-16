@@ -6,10 +6,21 @@ import (
 )
 
 func BlindTest(w http.ResponseWriter, r *http.Request) {
+	if len(categories) == 0 {
+		if err := loadCategories(); err != nil {
+			http.Error(w, "Erreur chargement page", http.StatusInternalServerError)
+			return
+		}
+	}
+
 	tmpl, err := template.ParseFiles("templates/blindtest.html")
 	if err != nil {
 		http.Error(w, "Erreur chargement page", http.StatusInternalServerError)
 		return
 	}
-	tmpl.Execute(w, r)
+
+	data := map[string]interface{}{
+		"Categories": categories,
+	}
+	tmpl.Execute(w, data)
 }

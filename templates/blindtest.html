@@ -102,24 +102,20 @@
 let ws = null;
 let selectedCategory = null;
 
-fetch('/api/categories')
-    .then(r => r.json())
-    .then(data => {
-        const grid = document.getElementById('category-grid');
-        data.categories.forEach(cat => {
-            const card = document.createElement('div');
-            card.className = 'category-card';
-            card.innerHTML = '<h3>' + cat.name + '</h3>';
-            card.onclick = () => {
-                document.querySelectorAll('.category-card').forEach(c => c.classList.remove('selected'));
-                card.classList.add('selected');
-                selectedCategory = cat.id;
-                document.getElementById('start-btn').disabled = false;
-            };
-            grid.appendChild(card);
-        });
-    })
-    .catch(err => {});
+const categories = {{.Categories}};
+const grid = document.getElementById('category-grid');
+categories.forEach(cat => {
+    const card = document.createElement('div');
+    card.className = 'category-card';
+    card.innerHTML = '<h3>' + cat.name + '</h3>';
+    card.onclick = () => {
+        document.querySelectorAll('.category-card').forEach(c => c.classList.remove('selected'));
+        card.classList.add('selected');
+        selectedCategory = cat.id;
+        document.getElementById('start-btn').disabled = false;
+    };
+    grid.appendChild(card);
+});
 
 function connectWS() {
     ws = new WebSocket('ws://' + window.location.host + '/ws/blindtest');
