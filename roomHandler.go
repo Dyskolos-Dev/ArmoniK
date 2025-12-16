@@ -7,12 +7,23 @@ import (
 )
 
 func CreateSalle(w http.ResponseWriter, r *http.Request) {
+	if len(categories) == 0 {
+		if err := loadCategories(); err != nil {
+			http.Error(w, "Erreur chargement catégories", http.StatusInternalServerError)
+			return
+		}
+	}
+
 	tmpl, err := template.ParseFiles("templates/createsalle.html")
 	if err != nil {
 		http.Error(w, "Erreur template", http.StatusInternalServerError)
 		return
 	}
-	tmpl.Execute(w, r)
+
+	data := map[string]interface{}{
+		"Categories": categories,
+	}
+	tmpl.Execute(w, data)
 }
 
 func JoinSalle(w http.ResponseWriter, r *http.Request) {
@@ -58,7 +69,7 @@ func CreateRoomHandler(w http.ResponseWriter, r *http.Request) {
 
 	code := CodeRandom()
 
-	_, err = DB.Exec(`INSERT INTO rooms (code, hostname, jeu, max_rounds) VALUES (?, ?, ?, ?)`, code, username, jeu, maxRounds)
+	_, err = DB.Exec(`INSERT INTO rooms (code, hostname, jeu, max_rounds, category) VALUES (?, ?, ?, ?, ?)`, code, username, jeu, maxRounds, category)
 	if err != nil {
 		http.Error(w, "Erreur création room", http.StatusInternalServerError)
 		return

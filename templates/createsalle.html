@@ -77,22 +77,16 @@
 </html>
 
 <script>
-fetch('/api/categories')
-    .then(r => r.json())
-    .then(data => {
-        const select = document.getElementById('category-select');
-        select.innerHTML = '<option value="">-- Sélectionner --</option>';
-        
-        data.categories.forEach(cat => {
-            const option = document.createElement('option');
-            option.value = cat.id;
-            option.textContent = cat.name;
-            select.appendChild(option);
-        });
-    })
-    .catch(err => {
-        document.getElementById('category-select').innerHTML = '<option value="">Erreur de chargement</option>';
-    });
+const categories = {{.Categories}};
+const select = document.getElementById('category-select');
+select.innerHTML = '<option value="">-- Sélectionner --</option>';
+
+categories.forEach(cat => {
+    const option = document.createElement('option');
+    option.value = cat.id;
+    option.textContent = cat.name;
+    select.appendChild(option);
+});
 
 const jeuSelect = document.querySelector('select[name="jeu"]');
 const categoryGroup = document.getElementById('category-group');

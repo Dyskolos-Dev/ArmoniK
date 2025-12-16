@@ -14,37 +14,8 @@
             <a href="/home" class="btn btn-secondary">← Accueil</a>
         </div>
 
-        <div id="category-screen">
-            <h1 style="text-align: center; margin-bottom: 16px;">🎵 Choisissez une catégorie</h1>
-            <div id="category-grid" class="category-grid"></div>
-            
-            <div style="max-width: 600px; margin: 32px auto; background: var(--bg-card); border-radius: var(--radius-lg); padding: 32px;">
-                <h3 style="margin-bottom: 24px; text-align: center;">⚙️ Configuration de la partie</h3>
-                
-                <div style="margin-bottom: 24px;">
-                    <label style="display: block; margin-bottom: 8px; font-weight: 600;">
-                        Temps par manche : <span id="time-display">30</span> secondes
-                    </label>
-                    <input type="range" id="time-slider" min="10" max="60" value="30" step="5" 
-                           style="width: 100%; accent-color: var(--primary);">
-                </div>
-                
-                <div style="margin-bottom: 24px;">
-                    <label style="display: block; margin-bottom: 8px; font-weight: 600;">
-                        Nombre de manches : <span id="rounds-display">10</span>
-                    </label>
-                    <input type="range" id="rounds-slider" min="5" max="20" value="10" step="1" 
-                           style="width: 100%; accent-color: var(--primary);">
-                </div>
-            </div>
-            
-            <div style="text-align: center; margin-top: 32px;">
-                <button id="start-btn" class="btn btn-primary" disabled>Commencer</button>
-            </div>
-        </div>
-
         <!-- Game Screen -->
-        <div id="game-screen" class="hidden">
+        <div id="game-screen">
             <div class="score-board">
                 <div class="score-item">
                     <span id="score" class="score-value">0</span>
@@ -100,25 +71,12 @@
 
     <script>
 let ws = null;
-let selectedCategory = null;
-
-const categories = {{.Categories}};
-const grid = document.getElementById('category-grid');
-categories.forEach(cat => {
-    const card = document.createElement('div');
-    card.className = 'category-card';
-    card.innerHTML = '<h3>' + cat.name + '</h3>';
-    card.onclick = () => {
-        document.querySelectorAll('.category-card').forEach(c => c.classList.remove('selected'));
-        card.classList.add('selected');
-        selectedCategory = cat.id;
-        document.getElementById('start-btn').disabled = false;
-    };
-    grid.appendChild(card);
-});
+const category = "{{.Category}}";
+const maxRounds = {{.MaxRounds}};
+const code = "{{.Code}}";
 
 function connectWS() {
-    ws = new WebSocket('ws://' + window.location.host + '/ws/blindtest');
+    ws = new WebSocket('ws://' + window.location.host + '/ws/blindtest?code=' + code);
     
     ws.onmessage = (e) => {
         const msg = JSON.parse(e.data);
@@ -164,21 +122,19 @@ function connectWS() {
     };
 }
 
-document.getElementById('start-btn').onclick = () => {
-    connectWS();
-    document.getElementById('category-screen').classList.add('hidden');
-    document.getElementById('game-screen').classList.remove('hidden');
-    setTimeout(() => {
-        ws.send(JSON.stringify({
-            type: 'start_game',
-            payload: { 
-                category: selectedCategory,
-                time_per_round: parseInt(document.getElementById('time-slider').value),
-                max_rounds: parseInt(document.getElementById('rounds-slider').value)
-            }
-        }));
-    }, 100);
-};
+// Démarrer automatiquement le jeu
+connectWS();
+setTimeout(() => {
+    ws.send(JSON.stringify({
+        type: 'start_game',
+        payload: { 
+            category: category,
+            time_per_round: 30,
+            max_rounds: maxRounds,
+            code: code
+        }
+    }));
+}, 100);
 
 document.getElementById('submit-btn').onclick = () => {
     const answer = document.getElementById('answer-input').value.trim();
@@ -192,14 +148,6 @@ document.getElementById('submit-btn').onclick = () => {
             document.getElementById('submit-btn').disabled = false;
         }, 3000);
     }
-};
-
-document.getElementById('time-slider').oninput = function() {
-    document.getElementById('time-display').textContent = this.value;
-};
-
-document.getElementById('rounds-slider').oninput = function() {
-    document.getElementById('rounds-display').textContent = this.value;
 };
 
 document.getElementById('answer-input').addEventListener('keypress', (e) => {

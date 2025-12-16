@@ -21,6 +21,12 @@ func BlindTestWSHandler(w http.ResponseWriter, r *http.Request) {
 	}
 	defer conn.Close()
 
+	code := r.URL.Query().Get("code")
+	if code == "" {
+		conn.WriteJSON(WSMessage{Type: "error", Payload: "Code manquant"})
+		return
+	}
+
 	sessionID := uuid.New().String()
 	cookie, err := r.Cookie("session_id")
 	username := ""

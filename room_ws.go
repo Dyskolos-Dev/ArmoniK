@@ -22,6 +22,7 @@ type Room struct {
 	Participants *[]Participant
 	Host         string
 	Jeu          string
+	Category     string
 }
 
 func RoomWSHandler(w http.ResponseWriter, r *http.Request) {
@@ -46,8 +47,9 @@ func RoomWSHandler(w http.ResponseWriter, r *http.Request) {
 	var p Participant
 	var UsernameHost string
 	var jeu string
+	var category string
 
-	err = DB.QueryRow(`SELECT hostname, jeu FROM rooms WHERE code = ?;`, code).Scan(&UsernameHost, &jeu)
+	err = DB.QueryRow(`SELECT hostname, jeu, category FROM rooms WHERE code = ?;`, code).Scan(&UsernameHost, &jeu, &category)
 	if err != nil {
 		conn.WriteJSON(WSMessage{Type: "error", Payload: "Room introuvable"})
 		return
@@ -74,6 +76,7 @@ func RoomWSHandler(w http.ResponseWriter, r *http.Request) {
 			Participants: &[]Participant{},
 			Host:         UsernameHost,
 			Jeu:          jeu,
+			Category:     category,
 		}
 		activeRooms[code] = room
 	}
@@ -108,8 +111,9 @@ func RoomWSHandler(w http.ResponseWriter, r *http.Request) {
 				participant.Conn.WriteJSON(WSMessage{
 					Type: "game_starting",
 					Payload: map[string]interface{}{
-						"jeu":  room.Jeu,
-						"code": code,
+						"jeu":      room.Jeu,
+						"code":     code,
+						"category": room.Category,
 					},
 				})
 			}
