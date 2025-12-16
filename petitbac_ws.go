@@ -139,7 +139,7 @@ func PetitBacWSHandler(w http.ResponseWriter, r *http.Request) {
 			joueur.Reponses["featuring"] = featuring
 			session.ReponseRecu++
 
-			if session.ReponseRecu == len(session.Joueurs) {
+			if session.ReponseRecu >= 1 {
 				reponses := make(map[string]map[string]string)
 				for _, p := range session.Joueurs {
 					reponses[p.Username] = p.Reponses
@@ -179,7 +179,7 @@ func PetitBacWSHandler(w http.ResponseWriter, r *http.Request) {
 				}
 			}
 			session.VoteRecu++
-			if session.VoteRecu >= 1 {
+			if session.VoteRecu >= len(session.Joueurs) {
 				seuil := (len(session.Joueurs)*2 + 2) / 3
 				for _, p := range session.Joueurs {
 					if p.Votes["artiste"] >= seuil {
