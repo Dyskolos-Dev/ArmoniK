@@ -10,7 +10,7 @@
 <body>
     <div class="game-wrapper">
         <div class="game-content">
-            <h1>🎵 Petit Bac Musical 🎵</h1>
+            <h1>Petit Bac Musical</h1>
             <div id="round-indicator" style="display: none; text-align: center; margin-bottom: 20px; font-size: 18px; font-weight: 600; color: var(--primary);"></div>
             
             <div id="waiting-phase" class="phase">
@@ -22,27 +22,27 @@
                 
                 <form id="answer-form">
                     <div class="category">
-                        <h2>🎤 Artiste</h2>
+                        <h2>Artiste</h2>
                         <input type="text" id="artiste" name="artiste" placeholder="Nom d'un artiste">
                     </div>
 
                     <div class="category">
-                        <h2>💿 Album</h2>
+                        <h2>Album</h2>
                         <input type="text" id="album" name="album" placeholder="Nom d'un album">
                     </div>
 
                     <div class="category">
-                        <h2>👥 Groupe</h2>
+                        <h2>Groupe</h2>
                         <input type="text" id="groupe" name="groupe" placeholder="Nom d'un groupe">
                     </div>
 
                     <div class="category">
-                        <h2>🎸 Instrument</h2>
+                        <h2>Instrument</h2>
                         <input type="text" id="instrument" name="instrument" placeholder="Nom d'un instrument">
                     </div>
 
                     <div class="category">
-                        <h2>🎶 Featuring</h2>
+                        <h2>Featuring</h2>
                         <input type="text" id="featuring" name="featuring" placeholder="Nom d'un featuring">
                     </div>
 
@@ -65,7 +65,7 @@
                 <div id="results-container"></div>
                 
                 <div id="scoreboard-container">
-                    <h2>🏆 Classement général 🏆</h2>
+                    <h2>Classement général</h2>
                     <div id="scoreboard-list"></div>
                 </div>
                 
@@ -73,7 +73,7 @@
             </div>
 
             <div id="game-ended-phase" class="phase" style="display: none;">
-                <h2>🏆 Fin de la partie 🏆</h2>
+                <h2>Fin de la partie</h2>
                 <div id="final-scoreboard-container">
                     <h2>Classement final</h2>
                     <div id="final-scoreboard-list"></div>
@@ -130,7 +130,7 @@
                 
                 let scoreboardHTML = '<div class="scoreboard">';
                 scoreboard.forEach((player, index) => {
-                    const medal = index === 0 ? '🥇' : index === 1 ? '🥈' : index === 2 ? '🥉' : '';
+                    const medal = index === 0 ? '#1' : index === 1 ? '#2' : index === 2 ? '#3' : '';
                     const rank = index + 1;
                     scoreboardHTML += `
                         <div class="scoreboard-item ${index < 3 ? 'top-player' : ''}">
@@ -152,7 +152,7 @@
                 
                 let scoreboardHTML = '<div class="scoreboard">';
                 scoreboard.forEach((player, index) => {
-                    const medal = index === 0 ? '🥇' : index === 1 ? '🥈' : index === 2 ? '🥉' : '';
+                    const medal = index === 0 ? '#1' : index === 1 ? '#2' : index === 2 ? '#3' : '';
                     const rank = index + 1;
                     scoreboardHTML += `
                         <div class="scoreboard-item ${index < 3 ? 'top-player' : ''}">

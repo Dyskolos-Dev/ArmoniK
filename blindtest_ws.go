@@ -32,13 +32,26 @@ func BlindTestWSHandler(w http.ResponseWriter, r *http.Request) {
 		username = sessionUsers[cookie.Value]
 	}
 
-	conn.WriteJSON(WSMessage{Type: "connected", Payload: map[string]string{"username": username}})
+	var hostname string
+	err = DB.QueryRow(`SELECT hostname FROM rooms WHERE code = ?;`, code).Scan(&hostname)
+	if err != nil {
+		conn.WriteJSON(WSMessage{Type: "error", Payload: "Room introuvable"})
+		return
+	}
+
+	isHost := username == hostname
+
+	conn.WriteJSON(WSMessage{Type: "connected", Payload: map[string]interface{}{
+		"username": username,
+		"is_host":  isHost,
+	}})
 
 	session := gameSessions[code]
 	if session == nil {
 		session = &GameSession{
 			ID:       code,
 			RoomCode: code,
+			Host:     hostname,
 			Players:  make(map[string]*PlayerScore),
 			IsActive: false,
 		}
@@ -50,6 +63,7 @@ func BlindTestWSHandler(w http.ResponseWriter, r *http.Request) {
 		Conn:     conn,
 		Score:    0,
 		Answered: false,
+		IsHost:   isHost,
 	}
 	session.Players[username] = player
 
@@ -88,6 +102,21 @@ func BlindTestWSHandler(w http.ResponseWriter, r *http.Request) {
 			data := msg.Payload.(map[string]interface{})
 			answer := data["answer"].(string)
 			HandleAnswer(session, username, answer)
+
+		} else if msg.Type == "restart_game" {
+			if username == session.Host {
+				if session.Timer != nil {
+					session.Timer.Stop()
+				}
+				session.IsActive = false
+
+				for _, p := range session.Players {
+					p.Conn.WriteJSON(WSMessage{
+						Type:    "reload_page",
+						Payload: map[string]string{"code": code},
+					})
+				}
+			}
 		}
 	}
 

@@ -61,7 +61,6 @@ body {
     overflow-x: hidden;
 }
 
-/* Animated Background Effect */
 body::before {
     content: '';
     position: fixed;
@@ -82,7 +81,6 @@ body::before {
     66% { transform: translate(-20px, 20px) rotate(240deg); }
 }
 
-/* ===== Container ===== */
 .container {
     max-width: 1400px;
     margin: 0 auto;
@@ -91,7 +89,6 @@ body::before {
     z-index: 1;
 }
 
-/* ===== Header / Navbar ===== */
 .header {
     background: rgba(10, 14, 39, 0.9);
     backdrop-filter: blur(20px);
@@ -158,7 +155,6 @@ body::before {
     width: 100%;
 }
 
-/* ===== Hero Section ===== */
 .hero {
     text-align: center;
     padding: 120px 0 80px;
@@ -193,7 +189,6 @@ body::before {
     margin-right: auto;
 }
 
-/* ===== Cards ===== */
 .cards-grid {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
@@ -260,7 +255,6 @@ body::before {
     line-height: 1.8;
 }
 
-/* ===== Buttons ===== */
 .btn {
     display: inline-flex;
     align-items: center;
@@ -321,7 +315,6 @@ body::before {
     transform: none !important;
 }
 
-/* ===== Input Fields ===== */
 .input-group {
     margin-bottom: 24px;
 }
@@ -357,7 +350,6 @@ body::before {
     color: var(--text-muted);
 }
 
-/* ===== Form Container ===== */
 .form-container {
     max-width: 500px;
     margin: 60px auto;
@@ -382,7 +374,6 @@ body::before {
     margin-bottom: 32px;
 }
 
-/* ===== Badge ===== */
 .badge {
     display: inline-block;
     padding: 6px 12px;
@@ -408,7 +399,6 @@ body::before {
     color: var(--accent-info);
 }
 
-/* ===== Alert Messages ===== */
 .alert {
     padding: 16px 20px;
     border-radius: var(--radius-md);
@@ -431,7 +421,6 @@ body::before {
     color: var(--accent-error);
 }
 
-/* ===== Footer ===== */
 .footer {
     text-align: center;
     padding: 60px 0 40px;
@@ -462,7 +451,6 @@ body::before {
     color: var(--primary);
 }
 
-/* ===== Responsive Design ===== */
 @media (max-width: 768px) {
     .hero h1 {
         font-size: 48px;
@@ -495,7 +483,6 @@ body::before {
     }
 }
 
-/* ===== Utility Classes ===== */
 .text-center { text-align: center; }
 .text-left { text-align: left; }
 .text-right { text-align: right; }

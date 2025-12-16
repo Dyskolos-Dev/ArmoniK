@@ -1,32 +1,55 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="fr">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Connexion - ArmoniK</title>
-    <link rel="stylesheet" href="/static/stylelogin.css">
+    <link rel="icon" type="image/x-icon" href="/static/favicon.ico">
+    <link rel="stylesheet" href="/static/style.css">
+    <link rel="stylesheet" href="/static/index.css">
 </head>
 <body>
-    <div class="auth-container">
-        <h1>Connexion / Inscription</h1>
-        <p style="text-align: center; color: #888; margin-bottom: 24px;">Connectez-vous ou créez un compte pour profiter de toutes les fonctionnalités</p>
-        
-        <form action="/login-submit" method="POST">
-            <div class="form-group">
-                <label for="username">Pseudo</label>
-                <input type="text" name="username" placeholder="Entrez votre pseudo" required>
+    <header class="header">
+        <div class="container">
+            <nav class="nav">
+                <a href="/" class="logo">
+                    <img src="/static/image.png" alt="ArmoniK">
+                    <span>ArmoniK</span>
+                </a>
+                <div>
+                    <a href="/" class="btn btn-secondary">Retour à l'accueil</a>
+                </div>
+            </nav>
+        </div>
+    </header>
+
+    <section style="min-height: calc(100vh - 80px); display: flex; align-items: center; justify-content: center; padding: 40px 0;">
+        <div class="container">
+            <div class="form-container" style="max-width: 500px;">
+                <h2 style="font-size: 42px; font-weight: 800;">
+                    <span class="gradient-text">Connexion</span>
+                </h2>
+                <p style="margin-bottom: 32px;">Connectez-vous pour profiter de toutes les fonctionnalités</p>
+                
+                <form action="/login-submit" method="POST">
+                    <div class="input-group">
+                        <label class="input-label">Pseudo</label>
+                        <input type="text" name="username" class="input" placeholder="Entrez votre pseudo" required>
+                    </div>
+                    
+                    <div class="input-group">
+                        <label class="input-label">Mot de passe</label>
+                        <input type="password" name="password" class="input" placeholder="Entrez votre mot de passe" required>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary" style="width: 100%; padding: 16px; font-size: 18px;">Se connecter</button>
+                </form>
+                
+                <p style="text-align: center; margin-top: 24px; color: var(--text-secondary);">
+                    Pas encore de compte ? <a href="/register" style="color: var(--primary); font-weight: 600; text-decoration: none;">Créer un compte</a>
+                </p>
             </div>
-            
-            <div class="form-group">
-                <label for="password">Mot de passe</label>
-                <input type="password" name="password" placeholder="Entrez votre mot de passe" required>
-            </div>
-            
-            <button type="submit">Se connecter</button>
-        </form>
-        
-        <p class="auth-link">Pas encore de compte ? <a href="/register" style="color: #1DB954; font-weight: 600;">Créer un compte →</a></p>
-        <p class="auth-link"><a href="/" style="color: #888;">← Retour à l'accueil</a></p>
-    </div>
+        </div>
+    </section>
 </body>
 </html>

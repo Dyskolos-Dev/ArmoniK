@@ -44,7 +44,7 @@ func RegisterHandler(w http.ResponseWriter, r *http.Request) {
 	err := DB.QueryRow("SELECT username FROM users WHERE username = ?", user.Username).Scan(&existingUsername)
 
 	if err == nil {
-		http.Error(w, "❌ Ce nom d'utilisateur est déjà pris", http.StatusBadRequest)
+		http.Error(w, "Ce nom d'utilisateur est déjà pris", http.StatusBadRequest)
 		return
 	}
 
@@ -52,18 +52,18 @@ func RegisterHandler(w http.ResponseWriter, r *http.Request) {
 	err = DB.QueryRow("SELECT email FROM users WHERE email = ?", user.Email).Scan(&existingEmail)
 
 	if err == nil {
-		http.Error(w, "❌ Cet email est déjà utilisé", http.StatusBadRequest)
+		http.Error(w, "Cet email est déjà utilisé", http.StatusBadRequest)
 		return
 	}
 
 	if err := PasswordCNIL(user.Password, user.Email, user.Username); err != nil {
-		http.Error(w, "❌ "+err.Error(), http.StatusBadRequest)
+		http.Error(w, err.Error(), http.StatusBadRequest)
 		return
 	}
 
 	hashedPassword, err := bcrypt.GenerateFromPassword([]byte(user.Password), bcrypt.DefaultCost)
 	if err != nil {
-		http.Error(w, "❌ Erreur lors du cryptage", http.StatusInternalServerError)
+		http.Error(w, "Erreur lors du cryptage", http.StatusInternalServerError)
 		return
 	}
 
@@ -71,7 +71,7 @@ func RegisterHandler(w http.ResponseWriter, r *http.Request) {
 		user.Email, user.Username, string(hashedPassword))
 
 	if err != nil {
-		http.Error(w, "❌ Erreur lors de l'inscription", http.StatusInternalServerError)
+		http.Error(w, "Erreur lors de l'inscription", http.StatusInternalServerError)
 		return
 	}
 
@@ -111,13 +111,13 @@ func LoginHandler(w http.ResponseWriter, r *http.Request) {
 	err := DB.QueryRow(`SELECT password FROM users WHERE username = ?`, username).Scan(&dbPassword)
 
 	if err != nil {
-		http.Error(w, "❌ Identifiants incorrects", http.StatusUnauthorized)
+		http.Error(w, "Identifiants incorrects", http.StatusUnauthorized)
 		return
 	}
 
 	err = bcrypt.CompareHashAndPassword([]byte(dbPassword), []byte(password))
 	if err != nil {
-		http.Error(w, "❌ Identifiants incorrects", http.StatusUnauthorized)
+		http.Error(w, "Identifiants incorrects", http.StatusUnauthorized)
 		return
 	}
 

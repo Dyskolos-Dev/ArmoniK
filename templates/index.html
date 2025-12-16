@@ -36,25 +36,25 @@
         </div>
     </header>
 
-    <section class="hero">
+    <section class="hero" style="min-height: 100vh; display: flex; align-items: center; justify-content: center; margin-top: -80px;">
         <div class="container">
-            <h1>
+            <h1 style="font-size: 96px; font-weight: 900; letter-spacing: -3px; margin-bottom: 32px; line-height: 1.1;">
                 Testez vos connaissances<br>
                 <span class="gradient-text">musicales</span>
             </h1>
-            <p>
-                Plongez dans l'univers du blind test musical. Défier vos amis, 
+            <p style="font-size: 28px; color: var(--text-secondary); margin-bottom: 64px; max-width: 900px; margin-left: auto; margin-right: auto; line-height: 1.6;">
+                Plongez dans l'univers du blind test musical. Défiez vos amis, 
                 découvrez de nouveaux artistes et prouvez que vous êtes un vrai mélomane.
             </p>
             <div class="flex justify-center gap-3">
-                <a href="#features" class="btn btn-secondary">
-                    En savoir plus →
+                <a href="/createsalle" class="btn btn-primary" style="font-size: 28px; padding: 24px 64px; font-weight: 700; box-shadow: 0 0 50px rgba(29, 185, 84, 0.5);">
+                    Jouer !
                 </a>
             </div>
         </div>
     </section>
 
-    <section id="features" class="container">
+    <section id="features" class="container" style="padding: 80px 0;">
         <div class="text-center mb-4">
             <h2>
                 Nos <span class="gradient-text">Jeux</span>
@@ -66,77 +66,93 @@
 
         <div class="cards-grid">
             <div class="card">
-                <div class="card-icon">🎵</div>
+                <div class="card-icon">♫</div>
                 <h3>Blind Test</h3>
                 <p>
-                    Écoutez des extraits musicaux et devinez l'artiste ! Choisissez parmi 5 catégories 
-                    (Rap FR, Rap US, Pop, Old School, Afro) et prouvez vos connaissances musicales.
+                    Testez vos connaissances musicales en devinant l'artiste ou le titre des morceaux ! 
+                    Choisissez parmi 7 catégories musicales variées et affrontez vos amis en temps réel.
                 </p>
                 <div class="badges">
                     <span class="badge badge-info">7 catégories</span>
                     <span class="badge badge-info">10-30 manches</span>
+                    <span class="badge badge-success">Multijoueur</span>
                 </div>
                 <a href="/createsalle" class="btn btn-primary">
-                    🎮 Jouer maintenant
+                    Jouer maintenant
                 </a>
             </div>
 
             <div class="card">
-                <div class="card-icon petitbac">📝</div>
+                <div class="card-icon petitbac">✏</div>
                 <h3>Petit Bac Musical</h3>
                 <p>
-                    Trouvez des artistes, des titres de chansons ou des albums commençant par une lettre donnée. 
-                    Mode solo et multijoueur pour défier vos amis !
+                    Trouvez rapidement des artistes, albums, groupes et instruments commençant par une lettre imposée. 
+                    Un jeu de rapidité et de culture musicale à partager entre amis !
                 </p>
                 <div class="badges">
-                    <span class="badge badge-info">Multijoueur</span>
-                    <span class="badge badge-info">Temps limité</span>
+                    <span class="badge badge-success">Multijoueur</span>
+                    <span class="badge badge-warning">Temps limité</span>
+                    <span class="badge badge-info">Vote collectif</span>
                 </div>
-                <a href="/createsalle">
-                    <button class="btn btn-outline">
-                    🎮 Jouer maintenant
-                    </button>
+                <a href="/createsalle" class="btn btn-primary">
+                    Jouer maintenant
                 </a>
             </div>
         </div>
     </section>
 
-    <section id="about" class="container">
+    <section id="team" class="container" style="padding: 80px 0;">
         <div class="text-center mb-4">
-            <h2>
-                À propos d'<span class="gradient-text">ArmoniK</span>
+            <h2 style="font-size: 48px; font-weight: 800; margin-bottom: 16px;">
+                <span class="gradient-text">L'équipe</span>
             </h2>
+            <p style="color: var(--text-secondary); margin-bottom: 48px;">
+                Étudiants en Informatique à Lyon Ynov Campus
+            </p>
         </div>
 
-        <div>
-            <p>
-                ArmoniK est une plateforme de jeux musicaux développée avec passion. 
-                Notre mission est de rendre la musique accessible et amusante à travers des jeux interactifs.
-            </p>
-
-            <div class="about-features">
-                <div class="about-feature blindtest">
-                    <div class="icon">🎵</div>
-                    <h4>Blind Test</h4>
-                    <p>
-                        Testez vos connaissances musicales avec notre blind test multi-catégories
-                    </p>
-                </div>
-
-                <div class="about-feature petitbac">
-                    <div class="icon">📝</div>
-                    <h4>Petit Bac Musical</h4>
-                    <p>
-                        Le jeu du petit bac version musicale arrive bientôt
-                    </p>
-                </div>
+        <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; max-width: 1200px; margin: 0 auto;">
+            <div class="card" style="text-align: center; padding: 24px;">
+                <h4 style="color: var(--primary); margin-bottom: 8px; font-size: 18px;">Baptiste BEUILLÉ</h4>
+                <a href="https://github.com/dyskolos-Dev" target="_blank" style="color: var(--text-secondary); text-decoration: none; font-size: 14px;">
+                    @dyskolos-Dev
+                </a>
             </div>
 
-            <div class="technologies">
-                <h4>Technologies</h4>
-                <p>
-                    Développé en <strong>Go</strong> avec l'API 
-                    <strong>Deezer</strong>. 
+            <div class="card" style="text-align: center; padding: 24px;">
+                <h4 style="color: var(--primary); margin-bottom: 8px; font-size: 18px;">Arthur GUILLAUME</h4>
+                <a href="https://github.com/guiarthur7" target="_blank" style="color: var(--text-secondary); text-decoration: none; font-size: 14px;">
+                    @guiarthur7
+                </a>
+            </div>
+
+            <div class="card" style="text-align: center; padding: 24px;">
+                <h4 style="color: var(--primary); margin-bottom: 8px; font-size: 18px;">Ethan BACQUIER</h4>
+                <a href="https://github.com/TatouneYnov" target="_blank" style="color: var(--text-secondary); text-decoration: none; font-size: 14px;">
+                    @TatouneYnov
+                </a>
+            </div>
+
+            <div class="card" style="text-align: center; padding: 24px;">
+                <h4 style="color: var(--primary); margin-bottom: 8px; font-size: 18px;">Noé LEONE</h4>
+                <a href="https://github.com/Xeax69" target="_blank" style="color: var(--text-secondary); text-decoration: none; font-size: 14px;">
+                    @Xeax69
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <section id="technologies" class="container" style="padding: 80px 0 40px 0;">
+        <div class="text-center mb-4">
+            <h2 style="font-size: 48px; font-weight: 800; margin-bottom: 24px;">
+                <span class="gradient-text">Technologies utilisées</span>
+            </h2>
+            <div style="max-width: 700px; margin: 0 auto;">
+                <p style="font-size: 18px; color: var(--text-secondary); margin-bottom: 16px;">
+                    <strong style="color: var(--text-primary);">Backend:</strong> Développé en <strong style="color: var(--primary);">Go</strong> avec l'API <strong style="color: var(--primary);">Deezer</strong> + utilisation de <strong style="color: var(--primary);">SQL</strong>
+                </p>
+                <p style="font-size: 18px; color: var(--text-secondary);">
+                    <strong style="color: var(--text-primary);">Frontend:</strong> Développé en <strong style="color: var(--primary);">HTML/CSS</strong>
                 </p>
             </div>
         </div>
@@ -144,11 +160,10 @@
 
     <footer class="footer">
         <div class="container">
-            <p>© 2025 ArmoniK - Projet réalisé avec ❤️ par <a href="https://dyskolos.fr" target="_blank">Dyskolos</a>, Malsa, Xeax & Tatoune</p>
+            <p>© 2025 ArmoniK - Projet développé par l'équipe ArmoniK</p>
             <ul class="footer-links">
                 <li><a href="https://dyskolos.fr" target="_blank">Dyskolos.fr</a></li>
-                <li><a href="https://github.com" target="_blank">GitHub</a></li>
-                <li><a href="#about">À propos</a></li>
+                <li><a href="https://github.com/Lyon-Ynov-Campus/groupie-tracker-gp-armonik#" target="_blank">GitHub</a></li>
             </ul>
         </div>
     </footer>

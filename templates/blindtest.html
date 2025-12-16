@@ -48,7 +48,7 @@
                         autocomplete="off"
                     >
                     <div class="btn-group">
-                        <button id="submit-btn" class="btn btn-primary">✓ Valider</button>
+                        <button id="submit-btn" class="btn btn-primary">Valider</button>
                     </div>
                 </div>
 
@@ -57,7 +57,7 @@
         </div>
 
         <div id="gameover-screen" class="game-over hidden">
-            <h2>🏆 Partie terminée !</h2>
+            <h2>Partie terminée !</h2>
             <p class="final-score" id="final-score">0</p>
             <p style="margin: 24px 0; font-size: 20px; color: var(--text-secondary);">
                 <span id="rounds-completed">0</span> manches complétées
@@ -65,12 +65,16 @@
             
             <!-- Scoreboard -->
             <div id="scoreboard" style="max-width: 600px; margin: 32px auto; background: var(--bg-card); border-radius: var(--radius-lg); padding: 24px;">
-                <h3 style="text-align: center; margin-bottom: 20px;">📊 Classement</h3>
+                <h3 style="text-align: center; margin-bottom: 20px;">Classement</h3>
                 <div id="scoreboard-list"></div>
             </div>
             
-            <button id="restart-btn" class="btn btn-primary">🔄 Rejouer</button>
-            <a href="/home" class="btn btn-secondary" style="margin-left: 16px;">🏠 Accueil</a>
+            {{if .IsHost}}
+            <button id="restart-btn" class="btn btn-primary">Rejouer</button>
+            {{else}}
+            <p style="color: var(--text-secondary); text-align: center;">En attente de l'hôte...</p>
+            {{end}}
+            <a href="/home" class="btn btn-secondary" style="margin-left: 16px;">Accueil</a>
         </div>
     </div>
 
@@ -79,6 +83,7 @@ let ws = null;
 const category = "{{.Category}}";
 const maxRounds = {{.MaxRounds}};
 const code = "{{.Code}}";
+const isHost = {{.IsHost}};
 
 function connectWS() {
     ws = new WebSocket('ws://' + window.location.host + '/ws/blindtest?code=' + code);
@@ -118,13 +123,19 @@ function connectWS() {
         } else if (msg.type === 'timer_update') {
             document.getElementById('timer').textContent = msg.payload.time_left;
             
+        } else if (msg.type === 'answer_result') {
+            const messageDiv = document.getElementById('message');
+            messageDiv.textContent = msg.payload.message;
+            messageDiv.className = 'message show ' + msg.payload.message_type;
+            
+            document.getElementById('score').textContent = msg.payload.score;
+            
         } else if (msg.type === 'game_over') {
             document.getElementById('game-screen').classList.add('hidden');
             document.getElementById('gameover-screen').classList.remove('hidden');
             document.getElementById('final-score').textContent = msg.payload.score;
             document.getElementById('rounds-completed').textContent = msg.payload.current_track;
             
-            // Afficher le scoreboard
             const scoreboardList = document.getElementById('scoreboard-list');
             scoreboardList.innerHTML = '';
             
@@ -133,11 +144,10 @@ function connectWS() {
                     const item = document.createElement('div');
                     item.style.cssText = 'display: flex; justify-content: space-between; align-items: center; padding: 16px; margin-bottom: 12px; background: var(--bg); border-radius: 12px; border: 2px solid var(--border);';
                     
-                    // Médailles pour le podium
                     let medal = '';
-                    if (index === 0) medal = '🥇 ';
-                    else if (index === 1) medal = '🥈 ';
-                    else if (index === 2) medal = '🥉 ';
+                    if (index === 0) medal = '#1 ';
+                    else if (index === 1) medal = '#2 ';
+                    else if (index === 2) medal = '#3 ';
                     else medal = (index + 1) + '. ';
                     
                     item.innerHTML = `
@@ -148,6 +158,8 @@ function connectWS() {
                     scoreboardList.appendChild(item);
                 });
             }
+        } else if (msg.type === 'reload_page') {
+            location.reload();
         }
     };
 }
@@ -185,9 +197,11 @@ document.getElementById('answer-input').addEventListener('keypress', (e) => {
     }
 });
 
-document.getElementById('restart-btn').onclick = () => {
-    location.reload();
-};
+if (isHost) {
+    document.getElementById('restart-btn').onclick = () => {
+        ws.send(JSON.stringify({type: 'restart_game'}));
+    };
+}
     </script>
 </body>
 </html>

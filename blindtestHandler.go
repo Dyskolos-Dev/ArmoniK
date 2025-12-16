@@ -12,9 +12,16 @@ func BlindTest(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	cookie, err := r.Cookie("session_id")
+	username := ""
+	if err == nil {
+		username = sessionUsers[cookie.Value]
+	}
+
 	var category string
 	var maxRounds int
-	err := DB.QueryRow(`SELECT category, max_rounds FROM rooms WHERE code = ?;`, code).Scan(&category, &maxRounds)
+	var hostname string
+	err = DB.QueryRow(`SELECT category, max_rounds, hostname FROM rooms WHERE code = ?;`, code).Scan(&category, &maxRounds, &hostname)
 	if err != nil {
 		http.Error(w, "Room introuvable", http.StatusNotFound)
 		return
@@ -30,6 +37,8 @@ func BlindTest(w http.ResponseWriter, r *http.Request) {
 		"Category":  category,
 		"MaxRounds": maxRounds,
 		"Code":      code,
+		"IsHost":    username == hostname,
+		"Username":  username,
 	}
 	tmpl.Execute(w, data)
 }

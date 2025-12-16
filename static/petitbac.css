@@ -84,7 +84,6 @@ h1 {
     box-shadow: var(--shadow-glow);
 }
 
-/* Phase de vote */
 #vote-phase h2 {
     color: var(--text-primary);
     text-align: center;
@@ -141,7 +140,6 @@ h1 {
     flex: 1;
 }
 
-/* Phase de résultats */
 #results-phase h2 {
     color: var(--text-primary);
     text-align: center;
@@ -169,7 +167,6 @@ h1 {
     margin-bottom: 24px;
 }
 
-/* Scoreboard */
 #scoreboard-container {
     margin-top: 40px;
     padding: 24px;
@@ -238,7 +235,6 @@ h1 {
     color: var(--primary);
 }
 
-/* Phase de fin de jeu */
 #game-ended-phase h2 {
     color: var(--primary);
     text-align: center;

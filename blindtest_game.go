@@ -13,19 +13,22 @@ type PlayerScore struct {
 	Score    int             `json:"score"`
 	Conn     *websocket.Conn `json:"-"`
 	Answered bool            `json:"-"`
+	IsHost   bool            `json:"is_host"`
 }
 
 type GameSession struct {
-	ID           string
-	RoomCode     string
-	Tracks       []Track
-	CurrentTrack int
-	TimeLeft     int
-	IsActive     bool
-	Players      map[string]*PlayerScore
-	Timer        *time.Ticker
-	TimePerRound int
-	MaxRounds    int
+	ID             string
+	RoomCode       string
+	Host           string
+	Tracks         []Track
+	CurrentTrack   int
+	TimeLeft       int
+	IsActive       bool
+	Players        map[string]*PlayerScore
+	Timer          *time.Ticker
+	TimePerRound   int
+	MaxRounds      int
+	CorrectAnswers int
 }
 
 type WSMessage struct {
@@ -69,6 +72,7 @@ func startRound(session *GameSession) {
 	}
 
 	session.TimeLeft = session.TimePerRound
+	session.CorrectAnswers = 0
 	for _, player := range session.Players {
 		player.Answered = false
 	}
@@ -134,11 +138,17 @@ func HandleAnswer(session *GameSession, username string, answer string) {
 	artist := normalizeString(track.Artist)
 
 	if len(answer) < 3 {
-		msg := fmt.Sprintf("✗ Réponse trop courte ! C'était %s par %s", track.Title, track.Artist)
-		sendGameState(session, true, msg, "error")
-		time.Sleep(3 * time.Second)
-		session.CurrentTrack++
-		startRound(session)
+		msg := "Réponse trop courte ! Continuez..."
+		personalMsg := WSMessage{
+			Type: "answer_result",
+			Payload: map[string]interface{}{
+				"message":      msg,
+				"message_type": "error",
+				"score":        player.Score,
+			},
+		}
+		player.Conn.WriteJSON(personalMsg)
+		player.Answered = false
 		return
 	}
 
@@ -158,19 +168,37 @@ func HandleAnswer(session *GameSession, username string, answer string) {
 	msgType := ""
 
 	if titleOK && artistOK {
-		points = 100
-		msg = "🔥 PARFAIT ! +100 points"
+		if session.CorrectAnswers == 0 {
+			points = 30
+			msg = "PARFAIT ! Premier à répondre ! +30 points"
+		} else {
+			points = 20
+			msg = "PARFAIT ! +20 points"
+		}
+		session.CorrectAnswers++
 		msgType = "success"
 	} else if titleOK {
-		points = 60
-		msg = fmt.Sprintf("✓ Bon titre ! C'était %s par %s (+60 pts)", track.Title, track.Artist)
+		if session.CorrectAnswers == 0 {
+			points = 30
+			msg = fmt.Sprintf("Bon titre ! Premier ! C'était %s par %s (+30 pts)", track.Title, track.Artist)
+		} else {
+			points = 20
+			msg = fmt.Sprintf("Bon titre ! C'était %s par %s (+20 pts)", track.Title, track.Artist)
+		}
+		session.CorrectAnswers++
 		msgType = "success"
 	} else if artistOK {
-		points = 40
-		msg = fmt.Sprintf("✓ Bon artiste ! C'était %s par %s (+40 pts)", track.Title, track.Artist)
+		if session.CorrectAnswers == 0 {
+			points = 30
+			msg = fmt.Sprintf("Bon artiste ! Premier ! C'était %s par %s (+30 pts)", track.Title, track.Artist)
+		} else {
+			points = 20
+			msg = fmt.Sprintf("Bon artiste ! C'était %s par %s (+20 pts)", track.Title, track.Artist)
+		}
+		session.CorrectAnswers++
 		msgType = "success"
 	} else {
-		msg = fmt.Sprintf("✗ Raté ! C'était %s par %s", track.Title, track.Artist)
+		msg = fmt.Sprintf("Raté ! C'était %s par %s", track.Title, track.Artist)
 		msgType = "error"
 	}
 

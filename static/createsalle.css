@@ -1,6 +1,4 @@
-/* Create Salle page specific styles */
 
-/* Header section */
 .page-header {
     padding-top: 40px;
     display: flex;
@@ -29,12 +27,10 @@
     background-clip: text;
 }
 
-/* Button overrides */
 .btn-full-width {
     width: 100%;
 }
 
-/* Footer note */
 .footer-note {
     color: var(--text-secondary);
     font-size: 14px;
@@ -44,7 +40,6 @@
     margin-top: 16px;
 }
 
-/* Footer link color */
 .footer p a {
     color: var(--primary);
     text-decoration: none;

@@ -14,7 +14,7 @@
             <img src="/static/image.png" alt="ArmoniK">
             <span>ArmoniK</span>
         </a>
-        <a href="/home" class="btn btn-secondary">← Retour à l'accueil</a>
+        <a href="/home" class="btn btn-secondary">Retour à l'accueil</a>
     </div>
 
     <div class="form-container" style="max-width: 720px;">
@@ -80,7 +80,6 @@
     const code = params.get('code') || '------';
     document.getElementById('room-code').textContent = code;
 
-    // WebSocket 
     const ws = new WebSocket('ws://' + window.location.host + '/ws/lobby?code=' + code);
 
     ws.onopen = () => {

@@ -1,4 +1,3 @@
-/* Reset et configuration de base */
 * {
     margin: 0;
     padding: 0;
@@ -17,7 +16,6 @@ body {
     position: relative;
 }
 
-/* Effet étoiles en arrière-plan */
 body::before {
     content: '';
     position: fixed;
@@ -46,7 +44,6 @@ body::before {
     50% { opacity: 0.7; }
 }
 
-/* Conteneur principal */
 .auth-container {
     background: rgba(255, 255, 255, 0.95);
     border-radius: 20px;
@@ -59,7 +56,6 @@ body::before {
     z-index: 1;
 }
 
-/* Titre */
 .auth-container h1 {
     text-align: center;
     color: #1a1f3a;
@@ -73,7 +69,6 @@ body::before {
     text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
 }
 
-/* Groupes de formulaire */
 .form-group {
     margin-bottom: 25px;
 }
@@ -109,7 +104,6 @@ body::before {
     color: #9ca3af;
 }
 
-/* Bouton de soumission */
 button[type="submit"] {
     width: 100%;
     background: linear-gradient(135deg, #60a5fa 0%, #3b82f6 100%);
@@ -138,7 +132,6 @@ button[type="submit"]:active {
     box-shadow: 0 3px 10px rgba(96, 165, 250, 0.4);
 }
 
-/* Lien vers autre page */
 .auth-link {
     text-align: center;
     margin-top: 25px;
@@ -158,7 +151,6 @@ button[type="submit"]:active {
     text-decoration: underline;
 }
 
-/* Animation */
 @keyframes fadeInUp {
     from {
         opacity: 0;
@@ -170,7 +162,6 @@ button[type="submit"]:active {
     }
 }
 
-/* Responsive */
 @media (max-width: 768px) {
     .auth-container {
         padding: 40px 30px;
@@ -192,7 +183,6 @@ button[type="submit"]:active {
     }
 }
 
-/* Message d'erreur (pour les pop-ups futurs) */
 .error-message {
     background: #fee2e2;
     border: 2px solid #ef4444;
