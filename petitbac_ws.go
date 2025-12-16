@@ -140,6 +140,26 @@ func PetitBacWSHandler(w http.ResponseWriter, r *http.Request) {
 			session.ReponseRecu++
 
 			if session.ReponseRecu >= 1 {
+				for _, p := range session.Joueurs {
+					p.Conn.WriteJSON(WSMessage{
+						Type: "collect_answers",
+						Payload: map[string]string{
+							"message": "Collecte des réponses...",
+						},
+					})
+				}
+			}
+		} else if msg.Type == "send_my_answers" {
+			data := msg.Payload.(map[string]interface{})
+
+			joueur.Reponses["artiste"] = data["artiste"].(string)
+			joueur.Reponses["album"] = data["album"].(string)
+			joueur.Reponses["groupe"] = data["groupe"].(string)
+			joueur.Reponses["instrument"] = data["instrument"].(string)
+			joueur.Reponses["featuring"] = data["featuring"].(string)
+			session.VoteRecu++
+
+			if session.VoteRecu >= len(session.Joueurs) {
 				reponses := make(map[string]map[string]string)
 				for _, p := range session.Joueurs {
 					reponses[p.Username] = p.Reponses
@@ -154,13 +174,7 @@ func PetitBacWSHandler(w http.ResponseWriter, r *http.Request) {
 						},
 					})
 				}
-			} else {
-				conn.WriteJSON(WSMessage{
-					Type: "attente",
-					Payload: map[string]string{
-						"message": "En attente des autres joueurs...",
-					},
-				})
+				session.VoteRecu = 0
 			}
 		} else if msg.Type == "vote_answer" {
 			votes := msg.Payload.(map[string]interface{})

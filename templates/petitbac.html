@@ -110,6 +110,14 @@
                 }
                 
                 show("answer-phase");
+            } else if (msg.type === "collect_answers") {
+                send("send_my_answers", {
+                    artiste: document.getElementById("artiste").value,
+                    album: document.getElementById("album").value,
+                    groupe: document.getElementById("groupe").value,
+                    instrument: document.getElementById("instrument").value,
+                    featuring: document.getElementById("featuring").value
+                });
             } else if (msg.type === "votephase") {
                 const container = document.getElementById("vote-container");
                 container.innerHTML = "";
