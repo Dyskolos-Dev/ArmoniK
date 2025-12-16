@@ -3,6 +3,7 @@ package main
 import (
 	"log"
 	"net/http"
+	"sort"
 
 	"github.com/google/uuid"
 	"github.com/gorilla/websocket"
@@ -21,12 +22,15 @@ type Joueur struct {
 }
 
 type Session struct {
-	RoomID      string
-	Joueurs     []*Joueur
-	Lettre      string
-	LettreUse   []string
-	ReponseRecu int
-	VoteRecu    int
+	RoomID           string
+	Joueurs          []*Joueur
+	Lettre           string
+	LettreUse        []string
+	ReponseRecu      int
+	VoteRecu         int
+	ProchainRoundCpt int
+	NbManche         int
+	MancheActuelle   int
 }
 
 func PetitBacWSHandler(w http.ResponseWriter, r *http.Request) {
@@ -35,12 +39,14 @@ func PetitBacWSHandler(w http.ResponseWriter, r *http.Request) {
 		log.Fatal(err)
 	}
 	defer conn.Close()
-	sessionID := uuid.New().String()
+
+	code := r.URL.Query().Get("code")
 	cookie, err := r.Cookie("session_id")
 	username := ""
 	if err == nil {
 		username = sessionUsers[cookie.Value]
 	}
+
 	joueur := &Joueur{
 		Username: username,
 		Conn:     conn,
@@ -49,18 +55,61 @@ func PetitBacWSHandler(w http.ResponseWriter, r *http.Request) {
 		Score:    0,
 	}
 
-	session := &Session{
-		RoomID:      sessionID,
-		Joueurs:     []*Joueur{joueur},
-		Lettre:      "",
-		LettreUse:   []string{},
-		ReponseRecu: 0,
-		VoteRecu:    0,
+	var session *Session
+	var sessionID string
+
+	if code != "" {
+		sessionID = code
+		var exists bool
+		session, exists = petitBacRooms[code]
+		if !exists {
+			maxRounds := 3
+			err := DB.QueryRow(`SELECT max_rounds FROM rooms WHERE code = ?`, code).Scan(&maxRounds)
+			if err != nil {
+				maxRounds = 3
+			}
+			session = &Session{
+				RoomID:         code,
+				Joueurs:        []*Joueur{},
+				Lettre:         "",
+				LettreUse:      []string{},
+				ReponseRecu:    0,
+				VoteRecu:       0,
+				NbManche:       maxRounds,
+				MancheActuelle: 1,
+			}
+			LettreRandom(session)
+			petitBacRooms[code] = session
+		}
+		session.Joueurs = append(session.Joueurs, joueur)
+	} else {
+		sessionID = uuid.New().String()
+		session = &Session{
+			RoomID:         sessionID,
+			Joueurs:        []*Joueur{joueur},
+			Lettre:         "",
+			LettreUse:      []string{},
+			ReponseRecu:    0,
+			VoteRecu:       0,
+			NbManche:       3,
+			MancheActuelle: 1,
+		}
+		LettreRandom(session)
+		petitBacRooms[sessionID] = session
 	}
-	LettreRandom(session)
-	petitBacRooms[sessionID] = session
 
 	conn.WriteJSON(WSMessage{Type: "connected", Payload: map[string]string{"username": username}})
+
+	for _, j := range session.Joueurs {
+		j.Conn.WriteJSON(WSMessage{
+			Type: "game_started",
+			Payload: map[string]interface{}{
+				"lettre":          session.Lettre,
+				"manche_actuelle": session.MancheActuelle,
+				"nb_manche":       session.NbManche,
+			},
+		})
+	}
 
 	for {
 		var msg WSMessage
@@ -69,10 +118,12 @@ func PetitBacWSHandler(w http.ResponseWriter, r *http.Request) {
 		}
 
 		if msg.Type == "start_game" {
-			conn.WriteJSON(WSMessage{
-				Type:    "game_started",
-				Payload: map[string]string{"lettre": session.Lettre},
-			})
+			for _, j := range session.Joueurs {
+				j.Conn.WriteJSON(WSMessage{
+					Type:    "game_started",
+					Payload: map[string]string{"lettre": session.Lettre},
+				})
+			}
 
 		} else if msg.Type == "submit_answer" {
 			data := msg.Payload.(map[string]interface{})
@@ -152,13 +203,98 @@ func PetitBacWSHandler(w http.ResponseWriter, r *http.Request) {
 					if p.Votes["featuring"] >= seuil {
 						p.Score += 10
 					}
+				}
+				scoreboard := make([]map[string]interface{}, 0)
+				for _, p := range session.Joueurs {
+					scoreboard = append(scoreboard, map[string]interface{}{
+						"username": p.Username,
+						"score":    p.Score,
+					})
+				}
+
+				sort.Slice(scoreboard, func(i, j int) bool {
+					return scoreboard[i]["score"].(int) > scoreboard[j]["score"].(int)
+				})
+
+				for _, p := range session.Joueurs {
 					p.Conn.WriteJSON(WSMessage{
-						Type:    "game_result",
-						Payload: map[string]interface{}{"score": p.Score},
+						Type: "game_result",
+						Payload: map[string]interface{}{
+							"score":      p.Score,
+							"scoreboard": scoreboard,
+						},
 					})
 				}
 			}
+
+		} else if msg.Type == "next_round" {
+			session.ProchainRoundCpt++
+
+			if session.ProchainRoundCpt == len(session.Joueurs) {
+				if session.MancheActuelle >= session.NbManche {
+					scoreboard := make([]map[string]interface{}, 0)
+					for _, p := range session.Joueurs {
+						scoreboard = append(scoreboard, map[string]interface{}{
+							"username": p.Username,
+							"score":    p.Score,
+						})
+					}
+
+					sort.Slice(scoreboard, func(i, j int) bool {
+						return scoreboard[i]["score"].(int) > scoreboard[j]["score"].(int)
+					})
+
+					for _, j := range session.Joueurs {
+						j.Conn.WriteJSON(WSMessage{
+							Type: "game_ended",
+							Payload: map[string]interface{}{
+								"scoreboard": scoreboard,
+							},
+						})
+					}
+				} else {
+					session.MancheActuelle++
+					session.ReponseRecu = 0
+					session.VoteRecu = 0
+					session.ProchainRoundCpt = 0
+					for _, p := range session.Joueurs {
+						p.Reponses = make(map[string]string)
+						p.Votes = make(map[string]int)
+					}
+					LettreRandom(session)
+
+					for _, j := range session.Joueurs {
+						j.Conn.WriteJSON(WSMessage{
+							Type: "game_started",
+							Payload: map[string]interface{}{
+								"lettre":          session.Lettre,
+								"manche_actuelle": session.MancheActuelle,
+								"nb_manche":       session.NbManche,
+							},
+						})
+					}
+				}
+			} else {
+				conn.WriteJSON(WSMessage{
+					Type: "waiting_next_round",
+					Payload: map[string]interface{}{
+						"ready": session.ProchainRoundCpt,
+						"total": len(session.Joueurs),
+					},
+				})
+			}
 		}
 	}
-	delete(petitBacRooms, sessionID)
+
+	newJoueurs := []*Joueur{}
+	for _, j := range session.Joueurs {
+		if j.Username != username {
+			newJoueurs = append(newJoueurs, j)
+		}
+	}
+	session.Joueurs = newJoueurs
+
+	if len(session.Joueurs) == 0 {
+		delete(petitBacRooms, sessionID)
+	}
 }

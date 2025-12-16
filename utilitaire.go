@@ -51,6 +51,15 @@ func CodeRandom() string {
 	return result
 }
 
+func generateSessionID() string {
+	const chars = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"
+	result := make([]byte, 32)
+	for i := range result {
+		result[i] = chars[rand.Intn(len(chars))]
+	}
+	return string(result)
+}
+
 func checkMDP(password string) bool {
 	return len(password) >= 12
 }
@@ -172,7 +181,7 @@ func checkCommun(password string) bool {
 	return true
 }
 
-func ValidatePasswordCNIL(password, email, username string) error {
+func PasswordCNIL(password, email, username string) error {
 	if !checkMDP(password) {
 		return errors.New("Le mot de passe doit contenir au moins 12 caractères")
 	}

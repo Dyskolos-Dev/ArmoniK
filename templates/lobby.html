@@ -62,9 +62,10 @@
             <ul id="player-list" style="list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 8px;"></ul>
         </div>
 
-        <div style="display: flex; gap: 12px; margin-top: 20px;">
-            <button id="ready-btn" class="btn btn-outline" style="flex: 1;">Je suis prêt</button>
-            <button id="start-btn" class="btn btn-primary" style="flex: 1;">Démarrer la partie</button>
+        <div style="margin-top: 20px;">
+            <button id="start-btn" class="btn btn-primary" style="width: 100%;" disabled>
+                🚀 Démarrer la partie (Réservé à l'hôte)
+            </button>
         </div>
     </div>
 
@@ -75,36 +76,63 @@
     </footer>
 
     <script>
-    // Récupérer les paramètres passés dans l'URL
     const params = new URLSearchParams(window.location.search);
     const code = params.get('code') || '------';
-    const host = params.get('host') || '(vous)';
-    const jeu = params.get('jeu') || '--';
-    const category = params.get('category') || '--';
-    const maxPlayers = params.get('max_players') || '--';
-    const maxRounds = params.get('max_rounds') || '--';
-
     document.getElementById('room-code').textContent = code;
-    document.getElementById('host').textContent = host;
-    document.getElementById('game').textContent = jeu;
-    document.getElementById('category').textContent = category;
-    document.getElementById('max-players').textContent = maxPlayers;
-    document.getElementById('rounds').textContent = maxRounds;
 
-    // Copy code
+    // WebSocket 
+    const ws = new WebSocket('ws://' + window.location.host + '/ws/lobby?code=' + code);
+
+    ws.onopen = () => {
+        ws.send(JSON.stringify({type: 'join_lobby', code: code}));
+    };
+
+    ws.onmessage = (event) => {
+        const msg = JSON.parse(event.data);
+
+        if (msg.type === 'room_info') {
+            const hostName = msg.payload.host;
+            document.getElementById('host').textContent = hostName;
+            document.getElementById('game').textContent = msg.payload.jeu || '--';
+            document.getElementById('category').textContent = msg.payload.category || '--';
+            document.getElementById('max-players').textContent = msg.payload.max_players || '--';
+            document.getElementById('rounds').textContent = msg.payload.max_rounds || '--';
+        }
+
+        if (msg.type === 'player_list') {
+            const players = msg.payload.players;
+            const hostUsername = msg.payload.host_username;
+            renderPlayers(players, hostUsername);
+            
+            const currentUser = players[players.length - 1];
+            if (currentUser === hostUsername) {
+                document.getElementById('start-btn').disabled = false;
+                document.getElementById('start-btn').textContent = '🚀 Démarrer la partie';
+            }
+        }
+
+        if (msg.type === 'button_state') {
+            const startBtn = document.getElementById('start-btn');
+            startBtn.disabled = !msg.can_start;
+            startBtn.textContent = msg.button_text;
+        }
+
+        if (msg.type === "game_starting") {
+            const jeu = typeof msg.payload === 'object' ? msg.payload.jeu : msg.payload;
+            window.location.href = "/" + jeu + "?code=" + code;
+        }
+    };
+
     document.getElementById('copy-btn').onclick = () => {
         navigator.clipboard.writeText(code);
         document.getElementById('copy-btn').textContent = 'Copié !';
         setTimeout(() => document.getElementById('copy-btn').textContent = 'Copier', 1500);
     };
 
-    // Placeholder de liste joueurs (à remplacer par WebSocket plus tard)
     const playerList = document.getElementById('player-list');
     const playerCount = document.getElementById('player-count');
-    const initialPlayers = host !== '(vous)' ? [host] : ['(vous)'];
-    renderPlayers(initialPlayers);
 
-    function renderPlayers(players) {
+    function renderPlayers(players, hostUsername) {
         playerList.innerHTML = '';
         players.forEach(p => {
             const li = document.createElement('li');
@@ -112,18 +140,17 @@
             li.style.border = '1px solid var(--border)';
             li.style.borderRadius = '10px';
             li.style.background = 'var(--bg)';
-            li.textContent = p;
+            
+            const hostIcon = p === hostUsername ? '👑 ' : '';
+            li.textContent = `${hostIcon}${p}`;
+            
             playerList.appendChild(li);
         });
         playerCount.textContent = `${players.length} connecté(s)`;
     }
 
-    // Boutons (à lier plus tard aux WebSockets)
-    document.getElementById('ready-btn').onclick = () => {
-        alert('Signal prêt (WebSocket à brancher)');
-    };
     document.getElementById('start-btn').onclick = () => {
-        alert('Démarrer la partie (WebSocket à brancher)');
+        ws.send(JSON.stringify({type: 'start_game'}));
     };
     </script>
 </body>

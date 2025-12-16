@@ -91,11 +91,9 @@ fetch('/api/categories')
         });
     })
     .catch(err => {
-        console.error('Erreur chargement catégories:', err);
         document.getElementById('category-select').innerHTML = '<option value="">Erreur de chargement</option>';
     });
 
-// Masquer la catégorie pour Petit Bac
 const jeuSelect = document.querySelector('select[name="jeu"]');
 const categoryGroup = document.getElementById('category-group');
 const categorySelect = document.getElementById('category-select');
@@ -132,7 +130,6 @@ document.getElementById('createRoomForm').addEventListener('submit', async (e) =
         
         const data = await response.json();
             
-            // Rediriger vers le lobby avec les infos choisies
             const params = new URLSearchParams({
                 code: data.code,
                 host: data.host || '(vous)',
@@ -142,7 +139,7 @@ document.getElementById('createRoomForm').addEventListener('submit', async (e) =
                 max_rounds: formData.get('max_rounds') || ''
             });
 
-            window.location.href = `/lobby?${params.toString()}`;
+            window.location.href = "/lobby?code=" + data.code;
     } catch (error) {
         alert('Erreur de connexion: ' + error);
     }
