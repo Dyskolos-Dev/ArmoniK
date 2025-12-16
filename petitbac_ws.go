@@ -229,7 +229,6 @@ func PetitBacWSHandler(w http.ResponseWriter, r *http.Request) {
 
 		} else if msg.Type == "next_round" {
 			session.ProchainRoundCpt++
-
 			if session.ProchainRoundCpt == len(session.Joueurs) {
 				if session.MancheActuelle >= session.NbManche {
 					scoreboard := make([]map[string]interface{}, 0)
