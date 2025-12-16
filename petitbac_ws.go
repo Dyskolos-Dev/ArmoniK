@@ -166,9 +166,7 @@ func PetitBacWSHandler(w http.ResponseWriter, r *http.Request) {
 			}
 
 		} else if msg.Type == "vote_answer" {
-
 			votes := msg.Payload.(map[string]interface{})
-
 			for user, categories := range votes {
 				cat := categories.(map[string]interface{})
 				for c, vote := range cat {
@@ -285,7 +283,6 @@ func PetitBacWSHandler(w http.ResponseWriter, r *http.Request) {
 			}
 		}
 	}
-
 	newJoueurs := []*Joueur{}
 	for _, j := range session.Joueurs {
 		if j.Username != username {

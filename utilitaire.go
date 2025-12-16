@@ -183,22 +183,22 @@ func checkCommun(password string) bool {
 
 func PasswordCNIL(password, email, username string) error {
 	if !checkMDP(password) {
-		return errors.New("Le mot de passe doit contenir au moins 12 caractères")
+		return errors.New("le mot de passe doit contenir au moins 12 caractères")
 	}
 	if !checkDifficulte(password) {
-		return errors.New("Le mot de passe doit contenir au moins 3 types de caractères (majuscules, minuscules, chiffres, caractères spéciaux)")
+		return errors.New("le mot de passe doit contenir au moins 3 types de caractères (majuscules, minuscules, chiffres, caractères spéciaux)")
 	}
 	if !checkInfo(password, email, username) {
-		return errors.New("Le mot de passe ne doit pas contenir votre nom d'utilisateur ou votre email")
+		return errors.New("le mot de passe ne doit pas contenir votre nom d'utilisateur ou votre email")
 	}
 	if !checkSuite(password) {
-		return errors.New("Le mot de passe ne doit pas contenir de séquences simples (123456, azerty, etc.)")
+		return errors.New("le mot de passe ne doit pas contenir de séquences simples (123456, azerty, etc.)")
 	}
 	if !checkRepetition(password) {
-		return errors.New("Le mot de passe ne doit pas contenir plus de 3 caractères identiques consécutifs")
+		return errors.New("le mot de passe ne doit pas contenir plus de 3 caractères identiques consécutifs")
 	}
 	if !checkCommun(password) {
-		return errors.New("Le mot de passe ne doit pas contenir de mots courants (password, admin, etc.)")
+		return errors.New("le mot de passe ne doit pas contenir de mots courants (password, admin, etc.)")
 	}
 	return nil
 }
