@@ -4,7 +4,6 @@ import (
 	"log"
 	"net/http"
 
-	"github.com/google/uuid"
 	"github.com/gorilla/websocket"
 )
 
@@ -27,7 +26,6 @@ func BlindTestWSHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	sessionID := uuid.New().String()
 	cookie, err := r.Cookie("session_id")
 	username := ""
 	if err == nil {
@@ -35,6 +33,25 @@ func BlindTestWSHandler(w http.ResponseWriter, r *http.Request) {
 	}
 
 	conn.WriteJSON(WSMessage{Type: "connected", Payload: map[string]string{"username": username}})
+
+	session := gameSessions[code]
+	if session == nil {
+		session = &GameSession{
+			ID:       code,
+			RoomCode: code,
+			Players:  make(map[string]*PlayerScore),
+			IsActive: false,
+		}
+		gameSessions[code] = session
+	}
+
+	player := &PlayerScore{
+		Username: username,
+		Conn:     conn,
+		Score:    0,
+		Answered: false,
+	}
+	session.Players[username] = player
 
 	for {
 		var msg WSMessage
@@ -59,32 +76,27 @@ func BlindTestWSHandler(w http.ResponseWriter, r *http.Request) {
 				maxRounds = int(data["max_rounds"].(float64))
 			}
 
-			tracks := loadTracksForGame(category, maxRounds)
-
-			session := &GameSession{
-				ID:           sessionID,
-				Tracks:       tracks,
-				Conn:         conn,
-				TimePerRound: timePerRound,
-				MaxRounds:    maxRounds,
+			if !session.IsActive {
+				tracks := loadTracksForGame(category, maxRounds)
+				session.Tracks = tracks
+				session.TimePerRound = timePerRound
+				session.MaxRounds = maxRounds
+				StartGame(session)
 			}
-
-			gameSessions[sessionID] = session
-			StartGame(session)
 
 		} else if msg.Type == "submit_answer" {
-			session := gameSessions[sessionID]
-
-			if session != nil {
-				data := msg.Payload.(map[string]interface{})
-				answer := data["answer"].(string)
-				HandleAnswer(session, answer)
-			}
+			data := msg.Payload.(map[string]interface{})
+			answer := data["answer"].(string)
+			HandleAnswer(session, username, answer)
 		}
 	}
 
-	if session := gameSessions[sessionID]; session != nil && session.Timer != nil {
-		session.Timer.Stop()
+	delete(session.Players, username)
+
+	if len(session.Players) == 0 {
+		if session.Timer != nil {
+			session.Timer.Stop()
+		}
+		delete(gameSessions, code)
 	}
-	delete(gameSessions, sessionID)
 }

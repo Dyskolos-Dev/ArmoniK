@@ -14,7 +14,6 @@
             <a href="/home" class="btn btn-secondary">← Accueil</a>
         </div>
 
-        <!-- Game Screen -->
         <div id="game-screen">
             <div class="score-board">
                 <div class="score-item">
@@ -57,13 +56,19 @@
             </div>
         </div>
 
-        <!-- Game Over Screen -->
         <div id="gameover-screen" class="game-over hidden">
             <h2>🏆 Partie terminée !</h2>
             <p class="final-score" id="final-score">0</p>
             <p style="margin: 24px 0; font-size: 20px; color: var(--text-secondary);">
                 <span id="rounds-completed">0</span> manches complétées
             </p>
+            
+            <!-- Scoreboard -->
+            <div id="scoreboard" style="max-width: 600px; margin: 32px auto; background: var(--bg-card); border-radius: var(--radius-lg); padding: 24px;">
+                <h3 style="text-align: center; margin-bottom: 20px;">📊 Classement</h3>
+                <div id="scoreboard-list"></div>
+            </div>
+            
             <button id="restart-btn" class="btn btn-primary">🔄 Rejouer</button>
             <a href="/home" class="btn btn-secondary" style="margin-left: 16px;">🏠 Accueil</a>
         </div>
@@ -118,11 +123,35 @@ function connectWS() {
             document.getElementById('gameover-screen').classList.remove('hidden');
             document.getElementById('final-score').textContent = msg.payload.score;
             document.getElementById('rounds-completed').textContent = msg.payload.current_track;
+            
+            // Afficher le scoreboard
+            const scoreboardList = document.getElementById('scoreboard-list');
+            scoreboardList.innerHTML = '';
+            
+            if (msg.payload.scoreboard && msg.payload.scoreboard.length > 0) {
+                msg.payload.scoreboard.forEach((player, index) => {
+                    const item = document.createElement('div');
+                    item.style.cssText = 'display: flex; justify-content: space-between; align-items: center; padding: 16px; margin-bottom: 12px; background: var(--bg); border-radius: 12px; border: 2px solid var(--border);';
+                    
+                    // Médailles pour le podium
+                    let medal = '';
+                    if (index === 0) medal = '🥇 ';
+                    else if (index === 1) medal = '🥈 ';
+                    else if (index === 2) medal = '🥉 ';
+                    else medal = (index + 1) + '. ';
+                    
+                    item.innerHTML = `
+                        <span style="font-size: 18px; font-weight: 600;">${medal}${player.username}</span>
+                        <span style="font-size: 20px; font-weight: 700; color: var(--primary);">${player.score} pts</span>
+                    `;
+                    
+                    scoreboardList.appendChild(item);
+                });
+            }
         }
     };
 }
 
-// Démarrer automatiquement le jeu
 connectWS();
 setTimeout(() => {
     ws.send(JSON.stringify({

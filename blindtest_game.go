@@ -8,16 +8,22 @@ import (
 	"github.com/gorilla/websocket"
 )
 
+type PlayerScore struct {
+	Username string          `json:"username"`
+	Score    int             `json:"score"`
+	Conn     *websocket.Conn `json:"-"`
+	Answered bool            `json:"-"`
+}
+
 type GameSession struct {
 	ID           string
+	RoomCode     string
 	Tracks       []Track
 	CurrentTrack int
-	Score        int
 	TimeLeft     int
 	IsActive     bool
-	Conn         *websocket.Conn
+	Players      map[string]*PlayerScore
 	Timer        *time.Ticker
-	Answered     bool
 	TimePerRound int
 	MaxRounds    int
 }
@@ -28,18 +34,19 @@ type WSMessage struct {
 }
 
 type GameState struct {
-	CurrentTrack  int    `json:"current_track"`
-	TotalTracks   int    `json:"total_tracks"`
-	Score         int    `json:"score"`
-	TimeLeft      int    `json:"time_left"`
-	AlbumCover    string `json:"album_cover"`
-	PreviewURL    string `json:"preview_url"`
-	RevealCover   bool   `json:"reveal_cover"`
-	GameOver      bool   `json:"game_over"`
-	Message       string `json:"message,omitempty"`
-	MessageType   string `json:"message_type,omitempty"`
-	CorrectArtist string `json:"correct_artist,omitempty"`
-	CorrectTitle  string `json:"correct_title,omitempty"`
+	CurrentTrack  int           `json:"current_track"`
+	TotalTracks   int           `json:"total_tracks"`
+	Score         int           `json:"score"`
+	TimeLeft      int           `json:"time_left"`
+	AlbumCover    string        `json:"album_cover"`
+	PreviewURL    string        `json:"preview_url"`
+	RevealCover   bool          `json:"reveal_cover"`
+	GameOver      bool          `json:"game_over"`
+	Message       string        `json:"message,omitempty"`
+	MessageType   string        `json:"message_type,omitempty"`
+	CorrectArtist string        `json:"correct_artist,omitempty"`
+	CorrectTitle  string        `json:"correct_title,omitempty"`
+	Scoreboard    []PlayerScore `json:"scoreboard,omitempty"`
 }
 
 var gameSessions = make(map[string]*GameSession)
@@ -47,7 +54,10 @@ var gameSessions = make(map[string]*GameSession)
 func StartGame(session *GameSession) {
 	session.IsActive = true
 	session.CurrentTrack = 0
-	session.Score = 0
+	for _, player := range session.Players {
+		player.Score = 0
+		player.Answered = false
+	}
 
 	startRound(session)
 }
@@ -59,7 +69,9 @@ func startRound(session *GameSession) {
 	}
 
 	session.TimeLeft = session.TimePerRound
-	session.Answered = false
+	for _, player := range session.Players {
+		player.Answered = false
+	}
 
 	if session.Timer != nil {
 		session.Timer.Stop()
@@ -73,7 +85,14 @@ func startRound(session *GameSession) {
 
 func runTimer(session *GameSession) {
 	for range session.Timer.C {
-		if !session.IsActive || session.Answered {
+		allAnswered := true
+		for _, player := range session.Players {
+			if !player.Answered {
+				allAnswered = false
+				break
+			}
+		}
+		if !session.IsActive || allAnswered {
 			session.Timer.Stop()
 			return
 		}
@@ -90,19 +109,23 @@ func runTimer(session *GameSession) {
 			Type:    "timer_update",
 			Payload: map[string]int{"time_left": session.TimeLeft},
 		}
-		session.Conn.WriteJSON(msg)
+		for _, player := range session.Players {
+			player.Conn.WriteJSON(msg)
+		}
 	}
 }
 
-func HandleAnswer(session *GameSession, answer string) {
-	if !session.IsActive || session.Answered {
+func HandleAnswer(session *GameSession, username string, answer string) {
+	if !session.IsActive {
 		return
 	}
 
-	session.Answered = true
-	if session.Timer != nil {
-		session.Timer.Stop()
+	player := session.Players[username]
+	if player == nil || player.Answered {
+		return
 	}
+
+	player.Answered = true
 
 	track := session.Tracks[session.CurrentTrack]
 
@@ -151,15 +174,34 @@ func HandleAnswer(session *GameSession, answer string) {
 		msgType = "error"
 	}
 
-	session.Score += points
+	player.Score += points
 
-	sendGameState(session, true, msg, msgType)
+	personalMsg := WSMessage{
+		Type: "answer_result",
+		Payload: map[string]interface{}{
+			"message":      msg,
+			"message_type": msgType,
+			"score":        player.Score,
+		},
+	}
+	player.Conn.WriteJSON(personalMsg)
 
-	time.Sleep(3 * time.Second)
+	allAnswered := true
+	for _, p := range session.Players {
+		if !p.Answered {
+			allAnswered = false
+			break
+		}
+	}
 
-	session.CurrentTrack++
-
-	startRound(session)
+	if allAnswered {
+		if session.Timer != nil {
+			session.Timer.Stop()
+		}
+		time.Sleep(2 * time.Second)
+		session.CurrentTrack++
+		startRound(session)
+	}
 }
 
 func nextRound(session *GameSession, msg string, msgType string) {
@@ -181,45 +223,66 @@ func endGame(session *GameSession) {
 		session.Timer.Stop()
 	}
 
-	state := GameState{
-		GameOver:     true,
-		Score:        session.Score,
-		CurrentTrack: session.CurrentTrack,
-		TotalTracks:  session.MaxRounds,
+	scoreboard := make([]PlayerScore, 0, len(session.Players))
+	for _, player := range session.Players {
+		scoreboard = append(scoreboard, PlayerScore{
+			Username: player.Username,
+			Score:    player.Score,
+		})
 	}
 
-	msg := WSMessage{
-		Type:    "game_over",
-		Payload: state,
+	for i := 0; i < len(scoreboard); i++ {
+		for j := i + 1; j < len(scoreboard); j++ {
+			if scoreboard[j].Score > scoreboard[i].Score {
+				scoreboard[i], scoreboard[j] = scoreboard[j], scoreboard[i]
+			}
+		}
 	}
 
-	session.Conn.WriteJSON(msg)
+	for _, player := range session.Players {
+		state := GameState{
+			GameOver:     true,
+			Score:        player.Score,
+			CurrentTrack: session.CurrentTrack,
+			TotalTracks:  session.MaxRounds,
+			Scoreboard:   scoreboard,
+		}
+
+		msg := WSMessage{
+			Type:    "game_over",
+			Payload: state,
+		}
+
+		player.Conn.WriteJSON(msg)
+	}
 }
 
-func sendGameState(session *GameSession, reveal bool, msg string, msgType string) {
+func sendGameState(session *GameSession, reveal bool, message string, msgType string) {
 	track := session.Tracks[session.CurrentTrack]
 
-	state := GameState{
-		CurrentTrack: session.CurrentTrack + 1,
-		TotalTracks:  session.MaxRounds,
-		Score:        session.Score,
-		TimeLeft:     session.TimeLeft,
-		AlbumCover:   track.AlbumCover,
-		PreviewURL:   track.PreviewURL,
-		RevealCover:  reveal,
-		Message:      msg,
-		MessageType:  msgType,
-	}
+	for _, player := range session.Players {
+		state := GameState{
+			CurrentTrack: session.CurrentTrack + 1,
+			TotalTracks:  session.MaxRounds,
+			Score:        player.Score,
+			TimeLeft:     session.TimeLeft,
+			AlbumCover:   track.AlbumCover,
+			PreviewURL:   track.PreviewURL,
+			RevealCover:  reveal,
+			Message:      message,
+			MessageType:  msgType,
+		}
 
-	if reveal {
-		state.CorrectArtist = track.Artist
-		state.CorrectTitle = track.Title
-	}
+		if reveal {
+			state.CorrectArtist = track.Artist
+			state.CorrectTitle = track.Title
+		}
 
-	wsMsg := WSMessage{
-		Type:    "game_state",
-		Payload: state,
-	}
+		wsMsg := WSMessage{
+			Type:    "game_state",
+			Payload: state,
+		}
 
-	session.Conn.WriteJSON(wsMsg)
+		player.Conn.WriteJSON(wsMsg)
+	}
 }
