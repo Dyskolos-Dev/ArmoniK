@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Petit Bac Musical</title>
+    <link rel="stylesheet" href="/static/style.css">
+    <link rel="stylesheet" href="/static/petitbac.css">
+</head>
+<body>
+    <div class="game-wrapper">
+        <div class="game-content">
+            <h1>Petit Bac Musical</h1>
+            <div id="round-indicator" style="display: none; text-align: center; margin-bottom: 20px; font-size: 18px; font-weight: 600; color: var(--primary);"></div>
+            
+            <div id="waiting-phase" class="phase">
+                <div class="letter-display">En attente du démarrage...</div>
+            </div>
+            
+            <div id="answer-phase" class="phase" style="display: none;">
+                <div class="letter-display" id="current-letter"></div>
+                
+                <form id="answer-form">
+                    <div class="category">
+                        <h2>Artiste</h2>
+                        <input type="text" id="artiste" name="artiste" placeholder="Nom d'un artiste">
+                    </div>
+
+                    <div class="category">
+                        <h2>Album</h2>
+                        <input type="text" id="album" name="album" placeholder="Nom d'un album">
+                    </div>
+
+                    <div class="category">
+                        <h2>Groupe</h2>
+                        <input type="text" id="groupe" name="groupe" placeholder="Nom d'un groupe">
+                    </div>
+
+                    <div class="category">
+                        <h2>Instrument</h2>
+                        <input type="text" id="instrument" name="instrument" placeholder="Nom d'un instrument">
+                    </div>
+
+                    <div class="category">
+                        <h2>Featuring</h2>
+                        <input type="text" id="featuring" name="featuring" placeholder="Nom d'un featuring">
+                    </div>
+
+                    <button type="submit" class="submit-btn">Valider les réponses</button>
+                </form>
+            </div>
+
+            <div id="waiting-players-phase" class="phase" style="display: none;">
+                <div class="letter-display">En attente des autres joueurs...</div>
+            </div>
+
+            <div id="vote-phase" class="phase" style="display: none;">
+                <h2>Phase de vote</h2>
+                <div id="vote-container"></div>
+                <button id="submit-votes" class="submit-btn">Valider mes votes</button>
+            </div>
+
+            <div id="results-phase" class="phase" style="display: none;">
+                <h2>Résultats de la manche</h2>
+                <div id="results-container"></div>
+                
+                <div id="scoreboard-container">
+                    <h2>Classement général</h2>
+                    <div id="scoreboard-list"></div>
+                </div>
+                
+                <button id="next-round-btn" class="submit-btn">Manche suivante</button>
+            </div>
+
+            <div id="game-ended-phase" class="phase" style="display: none;">
+                <h2>Fin de la partie</h2>
+                <div id="final-scoreboard-container">
+                    <h2>Classement final</h2>
+                    <div id="final-scoreboard-list"></div>
+                </div>
+                <button id="back-home-btn" class="submit-btn" onclick="window.location.href='/home'">Retour à l'accueil</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let ws;
+        const send = (type, payload) => ws.send(JSON.stringify({type, payload}));
+        const show = (id) => {
+            document.querySelectorAll(".phase").forEach(p => p.style.display = "none");
+            document.getElementById(id).style.display = "block";
+        };
+
+        const params = new URLSearchParams(window.location.search);
+        const code = params.get('code') || '';
+        
+        const wsUrl = code ? "ws://" + location.host + "/ws/petitbac?code=" + code : "ws://" + location.host + "/ws/petitbac";
+        ws = new WebSocket(wsUrl);
+        
+        ws.onmessage = (e) => {
+            const msg = JSON.parse(e.data);
+            if (msg.type === "game_started") {
+                document.getElementById("current-letter").textContent = msg.payload.lettre;
+                document.getElementById("answer-form").reset();
+                
+                if (msg.payload.manche_actuelle && msg.payload.nb_manche) {
+                    const roundIndicator = document.getElementById("round-indicator");
+                    roundIndicator.textContent = `Manche ${msg.payload.manche_actuelle} / ${msg.payload.nb_manche}`;
+                    roundIndicator.style.display = "block";
+                }
+                
+                show("answer-phase");
+            } else if (msg.type === "collect_answers") {
+                send("send_my_answers", {
+                    artiste: document.getElementById("artiste").value,
+                    album: document.getElementById("album").value,
+                    groupe: document.getElementById("groupe").value,
+                    instrument: document.getElementById("instrument").value,
+                    featuring: document.getElementById("featuring").value
+                });
+            } else if (msg.type === "votephase") {
+                const container = document.getElementById("vote-container");
+                container.innerHTML = "";
+                ["artiste", "album", "groupe", "instrument", "featuring"].forEach(cat => {
+                    const div = document.createElement("div");
+                    div.innerHTML = `<h3>📋 ${cat.charAt(0).toUpperCase() + cat.slice(1)}</h3>`;
+                    Object.keys(msg.payload.all_answers).forEach(user => {
+                        const ans = msg.payload.all_answers[user][cat];
+                        if (ans) div.innerHTML += `<label><input type="checkbox" data-username="${user}" data-category="${cat}"><span>${user}: ${ans}</span></label>`;
+                    });
+                    container.appendChild(div);
+                });
+                show("vote-phase");
+            } else if (msg.type === "game_result") {
+                document.getElementById("results-container").innerHTML = `<h3>Votre score: ${msg.payload.score} points</h3>`;
+                
+                const scoreboard = msg.payload.scoreboard || [];
+                
+                let scoreboardHTML = '<div class="scoreboard">';
+                scoreboard.forEach((player, index) => {
+                    const medal = index === 0 ? '#1' : index === 1 ? '#2' : index === 2 ? '#3' : '';
+                    const rank = index + 1;
+                    scoreboardHTML += `
+                        <div class="scoreboard-item ${index < 3 ? 'top-player' : ''}">
+                            <span class="rank">${medal || rank + '.'}</span>
+                            <span class="player-name">${player.username}</span>
+                            <span class="player-score">${player.score} pts</span>
+                        </div>
+                    `;
+                });
+                scoreboardHTML += '</div>';
+                document.getElementById("scoreboard-list").innerHTML = scoreboardHTML;
+                
+                show("results-phase");
+            } else if (msg.type === "waiting_next_round") {
+                document.getElementById("results-container").innerHTML = `<h3>Votre score: ${msg.payload.score || 0} points</h3><p>En attente des autres joueurs... (${msg.payload.ready}/${msg.payload.total})</p>`;
+                show("results-phase");
+            } else if (msg.type === "game_ended") {
+                const scoreboard = msg.payload.scoreboard || [];
+                
+                let scoreboardHTML = '<div class="scoreboard">';
+                scoreboard.forEach((player, index) => {
+                    const medal = index === 0 ? '#1' : index === 1 ? '#2' : index === 2 ? '#3' : '';
+                    const rank = index + 1;
+                    scoreboardHTML += `
+                        <div class="scoreboard-item ${index < 3 ? 'top-player' : ''}">
+                            <span class="rank">${medal || rank + '.'}</span>
+                            <span class="player-name">${player.username}</span>
+                            <span class="player-score">${player.score} pts</span>
+                        </div>
+                    `;
+                });
+                scoreboardHTML += '</div>';
+                document.getElementById("final-scoreboard-list").innerHTML = scoreboardHTML;
+                document.getElementById("round-indicator").style.display = "none";
+                show("game-ended-phase");
+            }
+        };
+
+        document.getElementById("answer-form").onsubmit = (e) => {
+            e.preventDefault();
+            send("submit_answer", {
+                artiste: document.getElementById("artiste").value,
+                album: document.getElementById("album").value,
+                groupe: document.getElementById("groupe").value,
+                instrument: document.getElementById("instrument").value,
+                featuring: document.getElementById("featuring").value
+            });
+            show("waiting-players-phase");
+        };
+
+        document.getElementById("submit-votes").onclick = () => {
+            const votes = {};
+            document.querySelectorAll('#vote-container input:checked').forEach(cb => {
+                const u = cb.dataset.username, c = cb.dataset.category;
+                if (!votes[u]) votes[u] = {};
+                votes[u][c] = true;
+            });
+            send("vote_answer", votes);
+            show("waiting-players-phase");
+        };
+
+        document.getElementById("next-round-btn").onclick = () => {
+            send("next_round", {});
+            show("waiting-phase");
+        };
+    </script>
+</body>
+</html>

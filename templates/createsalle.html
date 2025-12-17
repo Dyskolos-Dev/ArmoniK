@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Créer une salle - ArmoniK</title>
+    <link rel="icon" type="image/x-icon" href="/static/favicon.ico">
+    <link rel="stylesheet" href="/static/style.css">
+    <link rel="stylesheet" href="/static/createsalle.css">
+</head>
+<body>
+    <div class="container page-header">
+        <a href="/" class="logo">
+            <img src="/static/image.png" alt="ArmoniK">
+            <span>ArmoniK</span>
+        </a>
+        <a href="/home" class="btn btn-secondary">Retour à l'accueil</a>
+    </div>
+
+    <div class="form-container">
+        <h2>Créer une salle</h2>
+        <p>Configurez votre partie multijoueur</p>
+
+        <form id="createRoomForm">
+
+            <div class="input-group">
+                <label class="input-label">Jeu</label>
+                <select name="jeu" class="input" required>
+                    <option value="">-- Sélectionner un jeu --</option>
+                    <option value="blindtest">Blind Test</option>
+                    <option value="petitbac">Petit Bac</option>
+                </select>
+            </div>
+
+            <div class="input-group">
+                <label class="input-label">Nombre de joueurs</label>
+                <select name="max_players" class="input" required>
+                    <option value="">-- Sélectionner --</option>
+                    <option value="2">2 joueurs</option>
+                    <option value="4">4 joueurs</option>
+                    <option value="8">8 joueurs</option>
+                </select>
+            </div>
+
+            <div class="input-group" id="category-group">
+                <label class="input-label">Catégorie musicale</label>
+                <select name="category" id="category-select" class="input" required>
+                    <option value="">-- Chargement des catégories... --</option>
+                </select>
+            </div>
+
+            <div class="input-group">
+                <label class="input-label">Nombre de manches</label>
+                <input type="number" name="max_rounds" class="input" value="10" min="5" max="20" required>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-full-width">
+                🚀 Créer la salle
+            </button>
+        </form>
+
+        <div class="text-center mt-3">
+            <p class="footer-note">
+                <a href="/joinsalle" class="btn btn-outline footer-note-link">
+                    Rejoindre une salle existante
+                </a>
+            </p>
+        </div>
+    </div>
+
+    <footer class="footer">
+        <div class="container">
+            <p>© 2025 ArmoniK - Projet réalisé avec ❤️ par <a href="https://dyskolos.fr" target="_blank">Dyskolos</a>, Malsa, Xeax & Tatoune</p>
+        </div>
+    </footer>
+</body>
+</html>
+
+<script>
+const categories = {{.Categories}};
+const select = document.getElementById('category-select');
+select.innerHTML = '<option value="">-- Sélectionner --</option>';
+
+categories.forEach(cat => {
+    const option = document.createElement('option');
+    option.value = cat.id;
+    option.textContent = cat.name;
+    select.appendChild(option);
+});
+
+const jeuSelect = document.querySelector('select[name="jeu"]');
+const categoryGroup = document.getElementById('category-group');
+const categorySelect = document.getElementById('category-select');
+
+function updateCategoryVisibility() {
+    if (jeuSelect.value === 'petitbac') {
+        categoryGroup.style.display = 'none';
+        categorySelect.removeAttribute('required');
+        categorySelect.value = '';
+    } else {
+        categoryGroup.style.display = '';
+        categorySelect.setAttribute('required', 'required');
+    }
+}
+jeuSelect.addEventListener('change', updateCategoryVisibility);
+updateCategoryVisibility();
+
+document.getElementById('createRoomForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    
+    const formData = new FormData(e.target);
+    
+    try {
+        const response = await fetch('/create-room', {
+            method: 'POST',
+            body: formData
+        });
+        
+        if (!response.ok) {
+            const error = await response.text();
+            alert('Erreur: ' + error);
+            return;
+        }
+        
+        const data = await response.json();
+            
+            const params = new URLSearchParams({
+                code: data.code,
+                host: data.host || '(vous)',
+                jeu: formData.get('jeu') || '',
+                category: formData.get('category') || '',
+                max_players: formData.get('max_players') || '',
+                max_rounds: formData.get('max_rounds') || ''
+            });
+
+            window.location.href = "/lobby?code=" + data.code;
+    } catch (error) {
+        alert('Erreur de connexion: ' + error);
+    }
+});
+</script>

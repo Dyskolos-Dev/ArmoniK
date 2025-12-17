@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ArmoniK - Blind Test Musical</title>
+    <link rel="icon" type="image/x-icon" href="/static/favicon.ico">
+    <link rel="stylesheet" href="/static/style.css">
+    <link rel="stylesheet" href="/static/index.css">
+</head>
+<body>
+    <header class="header">
+        <div class="container">
+            <nav class="nav">
+                <a href="/" class="logo">
+                    <img src="/static/image.png" alt="ArmoniK">
+                    <span>ArmoniK</span>
+                </a>
+                <div>
+                    <div>
+                        {{if .IsLoggedIn}}
+                        <div class="user-badge">
+                            <span class="username">👤 {{.Username}}</span>
+                            <a href="/logout">
+                                Déconnexion
+                            </a>
+                        </div>
+                        {{else}}
+                        <a href="/login" class="btn btn-primary">
+                            🔐 Connexion / Inscription
+                        </a>
+                        {{end}}
+                    </div>
+                </div>
+            </nav>
+        </div>
+    </header>
+
+    <section class="hero" style="min-height: 100vh; display: flex; align-items: center; justify-content: center; margin-top: -80px;">
+        <div class="container">
+            <h1 style="font-size: 96px; font-weight: 900; letter-spacing: -3px; margin-bottom: 32px; line-height: 1.1;">
+                Testez vos connaissances<br>
+                <span class="gradient-text">musicales</span>
+            </h1>
+            <p style="font-size: 28px; color: var(--text-secondary); margin-bottom: 64px; max-width: 900px; margin-left: auto; margin-right: auto; line-height: 1.6;">
+                Plongez dans l'univers du blind test musical. Défiez vos amis, 
+                découvrez de nouveaux artistes et prouvez que vous êtes un vrai mélomane.
+            </p>
+            <div class="flex justify-center gap-3">
+                <a href="/createsalle" class="btn btn-primary" style="font-size: 28px; padding: 24px 64px; font-weight: 700; box-shadow: 0 0 50px rgba(29, 185, 84, 0.5);">
+                    Jouer !
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <section id="features" class="container" style="padding: 80px 0;">
+        <div class="text-center mb-4">
+            <h2>
+                Nos <span class="gradient-text">Jeux</span>
+            </h2>
+            <p>
+                Découvrez nos jeux musicaux pour tester vos connaissances
+            </p>
+        </div>
+
+        <div class="cards-grid">
+            <div class="card">
+                <div class="card-icon">♫</div>
+                <h3>Blind Test</h3>
+                <p>
+                    Testez vos connaissances musicales en devinant l'artiste ou le titre des morceaux ! 
+                    Choisissez parmi 7 catégories musicales variées et affrontez vos amis en temps réel.
+                </p>
+                <div class="badges">
+                    <span class="badge badge-info">7 catégories</span>
+                    <span class="badge badge-info">10-30 manches</span>
+                    <span class="badge badge-success">Multijoueur</span>
+                </div>
+                <a href="/createsalle" class="btn btn-primary">
+                    Jouer maintenant
+                </a>
+            </div>
+
+            <div class="card">
+                <div class="card-icon petitbac">✏</div>
+                <h3>Petit Bac Musical</h3>
+                <p>
+                    Trouvez rapidement des artistes, albums, groupes et instruments commençant par une lettre imposée. 
+                    Un jeu de rapidité et de culture musicale à partager entre amis !
+                </p>
+                <div class="badges">
+                    <span class="badge badge-success">Multijoueur</span>
+                    <span class="badge badge-warning">Temps limité</span>
+                    <span class="badge badge-info">Vote collectif</span>
+                </div>
+                <a href="/createsalle" class="btn btn-primary">
+                    Jouer maintenant
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <section id="team" class="container" style="padding: 80px 0;">
+        <div class="text-center mb-4">
+            <h2 style="font-size: 48px; font-weight: 800; margin-bottom: 16px;">
+                <span class="gradient-text">L'équipe</span>
+            </h2>
+            <p style="color: var(--text-secondary); margin-bottom: 48px;">
+                Étudiants en Informatique à Lyon Ynov Campus
+            </p>
+        </div>
+
+        <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; max-width: 1200px; margin: 0 auto;">
+            <div class="card" style="text-align: center; padding: 24px;">
+                <h4 style="color: var(--primary); margin-bottom: 8px; font-size: 18px;">Baptiste BEUILLÉ</h4>
+                <a href="https://github.com/dyskolos-Dev" target="_blank" style="color: var(--text-secondary); text-decoration: none; font-size: 14px;">
+                    @dyskolos-Dev
+                </a>
+            </div>
+
+            <div class="card" style="text-align: center; padding: 24px;">
+                <h4 style="color: var(--primary); margin-bottom: 8px; font-size: 18px;">Arthur GUILLAUME</h4>
+                <a href="https://github.com/guiarthur7" target="_blank" style="color: var(--text-secondary); text-decoration: none; font-size: 14px;">
+                    @guiarthur7
+                </a>
+            </div>
+
+            <div class="card" style="text-align: center; padding: 24px;">
+                <h4 style="color: var(--primary); margin-bottom: 8px; font-size: 18px;">Ethan BACQUIER</h4>
+                <a href="https://github.com/TatouneYnov" target="_blank" style="color: var(--text-secondary); text-decoration: none; font-size: 14px;">
+                    @TatouneYnov
+                </a>
+            </div>
+
+            <div class="card" style="text-align: center; padding: 24px;">
+                <h4 style="color: var(--primary); margin-bottom: 8px; font-size: 18px;">Noé LEONE</h4>
+                <a href="https://github.com/Xeax69" target="_blank" style="color: var(--text-secondary); text-decoration: none; font-size: 14px;">
+                    @Xeax69
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <section id="technologies" class="container" style="padding: 80px 0 40px 0;">
+        <div class="text-center mb-4">
+            <h2 style="font-size: 48px; font-weight: 800; margin-bottom: 24px;">
+                <span class="gradient-text">Technologies utilisées</span>
+            </h2>
+            <div style="max-width: 700px; margin: 0 auto;">
+                <p style="font-size: 18px; color: var(--text-secondary); margin-bottom: 16px;">
+                    <strong style="color: var(--text-primary);">Backend:</strong> Développé en <strong style="color: var(--primary);">Go</strong> avec l'API <strong style="color: var(--primary);">Deezer</strong> + utilisation de <strong style="color: var(--primary);">SQL</strong>
+                </p>
+                <p style="font-size: 18px; color: var(--text-secondary);">
+                    <strong style="color: var(--text-primary);">Frontend:</strong> Développé en <strong style="color: var(--primary);">HTML/CSS</strong>
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <footer class="footer">
+        <div class="container">
+            <p>© 2025 ArmoniK - Projet développé par l'équipe ArmoniK</p>
+            <ul class="footer-links">
+                <li><a href="https://dyskolos.fr" target="_blank">Dyskolos.fr</a></li>
+                <li><a href="https://github.com/Lyon-Ynov-Campus/groupie-tracker-gp-armonik#" target="_blank">GitHub</a></li>
+            </ul>
+        </div>
+    </footer>
+
+
+</body>
+</html>
